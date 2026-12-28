@@ -56,5 +56,5 @@ A stream that never managed to play switches to the web player immediately. The 
 ## Testing
 
 `swift test` needs no network: clients use a fake transport, and page scripts run in a real web view with a fake `fetch`.
-`scripts/build-app.sh --run` packages and opens the app; `--install` packages it and copies it to `/Applications` (quit the app first); `--zip <folder>` packages it as a zip for a release. During playback, screenshots come out black because of DRM, so this part has to be checked by eye;
+`scripts/build-app.sh --run` packages and opens the app; `--install` packages it and copies it to `/Applications` (quit the app first); `--dmg <folder>` packages it as a disk image for a release, with the window laid out by `scripts/make-dmg.sh`. During playback, screenshots come out black because of DRM, so this part has to be checked by eye;
 the playback state is in `playback.log` (Go menu → Open Log Folder).

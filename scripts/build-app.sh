@@ -47,15 +47,13 @@ if [ "${1:-}" = "--install" ]; then
   exit 0
 fi
 
-# "--zip <folder>" also packs it into that folder, ready to attach to a release.
-if [ "${1:-}" = "--zip" ]; then
-  folder="${2:?--zip needs a folder}"
+# "--dmg <folder>" also packs it into a disk image there, ready to attach to a release.
+if [ "${1:-}" = "--dmg" ]; then
+  folder="${2:?--dmg needs a folder}"
   version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
-  zip="$folder/HBO-Min-$version-macos-$(lipo -archs "$app/Contents/MacOS/HBOMin" | tr ' ' '-').zip"
-  mkdir -p "$folder"
-  rm -f "$zip"
-  ditto -c -k --keepParent "$app" "$zip"
-  echo "Packed $zip"
+  dmg="$folder/HBO-Min-$version-macos-$(lipo -archs "$app/Contents/MacOS/HBOMin" | tr ' ' '-').dmg"
+  scripts/make-dmg.sh "$app" "$dmg"
+  echo "Packed $dmg"
   exit 0
 fi
 

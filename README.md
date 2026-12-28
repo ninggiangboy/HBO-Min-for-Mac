@@ -24,20 +24,16 @@ There is no screenshot of the player, because DRM makes captured video come out 
 
 Requires macOS 27 or later on Apple silicon.
 
-1. Download the zip from the [latest release](https://github.com/ninggiangboy/hbo-min/releases/latest), or use the GitHub CLI:
+1. Download the `.dmg` from the [latest release](https://github.com/ninggiangboy/hbo-min/releases/latest) and open it.
+2. Drag **HBO Min** onto the **Applications** folder.
+3. Open HBO Min from Applications. The app is not notarized by Apple, so macOS blocks it the first time: close the message, go to **System Settings → Privacy & Security**, and choose **Open Anyway** next to HBO Min. This is needed only once per download.
+4. Choose **Sign In**, and sign in on the HBO Max page.
 
-   ```sh
-   gh release download -R ninggiangboy/hbo-min -p '*.zip'
-   ```
+If you prefer the terminal, this does the same as step 3:
 
-2. Unzip it and move `HBO Min.app` to `/Applications`.
-3. The app is not notarized by Apple, so macOS blocks a downloaded copy the first time. Clear the download flag once:
-
-   ```sh
-   xattr -dr com.apple.quarantine "/Applications/HBO Min.app"
-   ```
-
-4. Open the app, choose **Sign In**, and sign in on the HBO Max page.
+```sh
+xattr -dr com.apple.quarantine "/Applications/HBO Min.app"
+```
 
 Watch progress is **not** saved to your account by default. Turn it on with Playback → Save Watch Progress to Account.
 
@@ -72,7 +68,7 @@ Requires Xcode with Swift 6.4 or later.
 swift test                              # no network needed
 scripts/build-app.sh --run              # build and open
 scripts/build-app.sh --install          # build and copy to /Applications
-scripts/build-app.sh --zip <folder>     # build and pack a zip for a release
+scripts/build-app.sh --dmg <folder>     # build and pack a disk image for a release
 ```
 
 See [docs/architecture.md](docs/architecture.md) for how the code is organised and where to make a change.
