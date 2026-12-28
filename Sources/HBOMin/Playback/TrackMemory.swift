@@ -13,6 +13,8 @@ final class TrackMemory {
     private var selected: [String: String] = [:]
     private var observer: (any NSObjectProtocol)?
     private var restored = false
+    /// True while the subtitle track is off only because subtitles from a file take its place.
+    var ignoresSubtitles = false
 
     init(item: AVPlayerItem, player: AVPlayer, audioLanguage: String?) {
         (self.item, self.audioLanguage) = (item, audioLanguage)
@@ -66,6 +68,7 @@ final class TrackMemory {
     private func save() async {
         for (characteristic, key) in Self.kinds {
             guard let group = try? await item.asset.loadMediaSelectionGroup(for: characteristic) else { continue }
+            if characteristic == .legible, ignoresSubtitles { continue }
             let now = current(in: group)
             guard now != selected[key] else { continue }
             selected[key] = now

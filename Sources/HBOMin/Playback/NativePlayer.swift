@@ -46,6 +46,13 @@ final class NativePlayer {
             if let item = player?.currentItem { applySubtitleStyle(to: item) }
         }
     }
+    /// True while subtitles from a file are shown in place of the stream's own. The track chosen in
+    /// `trackMenus` stays the same, and comes back afterwards.
+    var hidesSubtitles = false {
+        didSet {
+            if hidesSubtitles != oldValue { applySubtitleHiding() }
+        }
+    }
     /// Called when the stream cannot be played, so the caller can fall back.
     var onFailure: (() -> Void)?
 
@@ -148,7 +155,10 @@ final class NativePlayer {
                     await tracks.restore()
                     if self?.trackMenus.isEmpty == true {
                         let menus = await TrackMenu.load(from: item)
-                        if !Task.isCancelled { self?.trackMenus = menus }
+                        if !Task.isCancelled {
+                            self?.trackMenus = menus
+                            if self?.hidesSubtitles == true { self?.applySubtitleHiding() }
+                        }
                     }
                     if !Task.isCancelled { self?.isSettled = true }
                     let size = item.presentationSize
@@ -232,6 +242,14 @@ final class NativePlayer {
         }
         let rule = AVTextStyleRule(textMarkupAttributes: attributes)
         item.textStyleRules = rule.map { [$0] }
+    }
+
+    /// Turning the track off is the only way that also clears the line on screen at once.
+    private func applySubtitleHiding() {
+        tracks?.ignoresSubtitles = hidesSubtitles
+        guard let item = player?.currentItem,
+              let menu = trackMenus.first(where: { $0.id == "subtitles" }) else { return }
+        item.select(hidesSubtitles ? nil : menu.selected, in: menu.group)
     }
 
     private func log(_ line: String) {

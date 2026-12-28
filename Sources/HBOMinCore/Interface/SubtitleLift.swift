@@ -12,4 +12,13 @@ public enum SubtitleLift {
         // The line is the top of the cue, so leave room for two lines of text under it.
         return max(barTop - 12, 50)
     }
+
+    /// Height of the picture inside the view, and the space to leave under subtitles the app draws
+    /// itself, measured from the bottom of the view. Pass no bar height while the bar is hidden.
+    public static func overlay(width: Double, height: Double, pictureRatio: Double,
+                               barHeight: Double?) -> (picture: Double, bottom: Double) {
+        guard width > 0, height > 0, pictureRatio > 0 else { return (0, 0) }
+        let picture = min(height, width / pictureRatio)
+        return (picture, max((height - picture) / 2 + picture * 0.05, barHeight ?? 0))
+    }
 }

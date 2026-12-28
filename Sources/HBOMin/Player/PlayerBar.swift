@@ -8,6 +8,7 @@ struct PlayerBar: View {
     let playback: PlaybackController
     @Binding var panel: PlayerPanel?
     @Binding var isScrubbing: Bool
+    let importSubtitles: () -> Void
 
     private var native: NativePlayer { playback.native }
 
@@ -49,7 +50,9 @@ struct PlayerBar: View {
                 button("Next Episode", "forward.end.fill") { playback.playNext() }
             }
             button("Audio and Subtitles", "captions.bubble") { toggle(.tracks) }
-                .popover(isPresented: shows(.tracks), arrowEdge: .top) { TrackPanel(native: native).preferredColorScheme(.dark) }
+                .popover(isPresented: shows(.tracks), arrowEdge: .top) {
+                    TrackPanel(playback: playback, importSubtitles: importSubtitles).preferredColorScheme(.dark)
+                }
             button("Playback Speed", "gauge.with.dots.needle.67percent") { toggle(.speed) }
                 .popover(isPresented: shows(.speed), arrowEdge: .top) { SpeedPanel(native: native).preferredColorScheme(.dark) }
             button("Picture in Picture", playback.pictureInPicture.isActive ? "pip.exit" : "pip.enter") {

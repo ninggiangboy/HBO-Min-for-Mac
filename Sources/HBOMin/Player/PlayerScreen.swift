@@ -1,6 +1,7 @@
 import AVFoundation
 import HBOMinCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The film over the whole window, with controls that get out of its way and keyboard control.
 struct PlayerScreen: View {
@@ -15,6 +16,8 @@ struct PlayerScreen: View {
     @State private var panel: PlayerPanel?
     @State private var size = CGSize.zero
     @State private var countdown = Self.wait
+    @State private var isImporting = false
+    @State private var importFailed = false
     /// The item whose credits the viewer chose to watch.
     @State private var stayed: String?
     @AppStorage(Preference.syncProgress) private var syncProgress = false
@@ -39,6 +42,10 @@ struct PlayerScreen: View {
         ZStack {
             Color.black
             PlayerSurface(player: video, pictureInPicture: playback.pictureInPicture, onKey: handle)
+            if let imported = playback.imported, imported.isShown, !playback.pictureInPicture.isActive {
+                SubtitleOverlay(subtitles: imported, native: native, video: video, size: size,
+                                barHeight: showsChrome ? PlayerBar.height + 8 : nil)
+            }
             if playback.pictureInPicture.isActive {
                 Label("Playing in Picture in Picture", systemImage: "pip.fill").font(.title3).foregroundStyle(.secondary)
             }
@@ -60,7 +67,10 @@ struct PlayerScreen: View {
         .overlay(alignment: .topLeading) { if showsChrome { header } }
         .overlay(alignment: .bottom) {
             if showsChrome {
-                PlayerBar(playback: playback, panel: $panel, isScrubbing: $isScrubbing)
+                PlayerBar(playback: playback, panel: $panel, isScrubbing: $isScrubbing) {
+                    panel = nil
+                    isImporting = true
+                }
                     .onHover { isOverBar = $0 }
                     .onDisappear { isOverBar = false }
                     .transition(.opacity)
@@ -83,6 +93,15 @@ struct PlayerScreen: View {
                 if native.isPlaying || native.isAtEnd { countdown -= 1 }
             }
             playback.playNext()
+        }
+        .fileImporter(isPresented: $isImporting,
+                      allowedContentTypes: SubtitleFile.extensions.compactMap { UTType(filenameExtension: $0) }) { result in
+            if case .success(let file) = result { importFailed = !playback.importSubtitles(from: file) }
+        }
+        // The file was meant for the film that was playing when the dialog opened.
+        .onChange(of: playback.nowPlaying?.id) { isImporting = false }
+        .alert("No subtitles could be read from this file.", isPresented: $importFailed) {} message: {
+            Text("Choose an .srt or .vtt file.")
         }
         .onChange(of: subtitleLine) { _, line in native.subtitleLift = line }
         .onDisappear { native.subtitleLift = nil }

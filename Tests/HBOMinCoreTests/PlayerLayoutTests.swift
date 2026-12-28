@@ -24,3 +24,13 @@ import Testing
 @Test func subtitlesNeverMoveAboveTheMiddle() {
     #expect(SubtitleLift.linePercent(width: 1600, height: 200, pictureRatio: 16 / 9, barHeight: 110) == 50)
 }
+
+@Test func subtitlesDrawnByTheAppStayOnThePictureAndAboveTheBar() {
+    // The 720 point picture leaves a 40 point band under it.
+    let hidden = SubtitleLift.overlay(width: 1280, height: 800, pictureRatio: 16 / 9, barHeight: nil)
+    #expect(hidden.picture == 720 && hidden.bottom == 76)
+    #expect(SubtitleLift.overlay(width: 1280, height: 800, pictureRatio: 16 / 9, barHeight: 140).bottom == 140)
+    // A tall view already keeps them clear of the bar.
+    #expect(SubtitleLift.overlay(width: 1600, height: 1300, pictureRatio: 16 / 9, barHeight: 140).bottom == 245)
+    #expect(SubtitleLift.overlay(width: 0, height: 0, pictureRatio: 16 / 9, barHeight: nil).bottom == 0)
+}

@@ -15,6 +15,7 @@ There is no screenshot of the player, because DRM makes captured video come out 
 - **Native playback** through AVPlayer and FairPlay, falling back to the web player when a stream cannot be played.
 - **Skip buttons** for intros and recaps, and a countdown to the next episode.
 - **Audio and subtitles** remember your last choice; subtitle size and playback speed are adjustable.
+- **Your own subtitles** from an `.srt` or `.vtt` file, for titles that lack your language, with a delay control to line them up.
 - **Picture in Picture**, media keys and Control Center.
 - **Browsing** by section and genre, search, seasons and episodes, and editing My List.
 - **Full keyboard control**, in the library and in the player.
@@ -52,6 +53,12 @@ cd ~/Library && rm -rf "Application Support/HBO Min" {WebKit,Caches,HTTPStorages
   HTTPStorages/local.hbomin.client.binarycookies
 defaults delete local.hbomin.client
 ```
+
+## Add subtitles from a file
+
+While a title plays, open **Audio and Subtitles** in the control bar and choose **Import Subtitles…**. If the lines appear too early or too late, change **Delay** in the same list.
+
+The app remembers the file and the delay for each film or episode; importing another file replaces it. Imported subtitles are not shown in Picture in Picture or in the web player.
 
 ## Keyboard
 

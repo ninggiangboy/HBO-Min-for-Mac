@@ -13,6 +13,7 @@ The macOS app is two targets in one Swift package:
 | `HBOMinCore/API/Catalog` | `CatalogClient` (reads the catalog, edits My List), addresses (`CatalogPath`), turning JSON into models |
 | `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress |
 | `HBOMinCore/Site` | Controls the website: scripts for the web player, and recording API samples with sensitive data removed |
+| `HBOMinCore/Subtitles` | Subtitles from a file: reading .srt and .vtt (`SubtitleFile`), what to show when, and keeping them per title (`SubtitleStore`) |
 | `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position |
 | `HBOMin/App` | Entry point, menus, and `AppModel`, which connects the parts |
 | `HBOMin/Site` | The signed-in web view and `PageTransport`, the real implementation of `ServiceTransport` |
@@ -37,6 +38,12 @@ The macOS app is two targets in one Swift package:
 
 `PlaybackController` requests a new stream and resumes from the same position, up to three times (`PlaybackRecovery`), before switching to the web player.
 A stream that never managed to play switches to the web player immediately. The FairPlay key lasts about 6 hours (measured on 2026-12-28); the app requests a renewal 5 minutes before it expires.
+
+## Subtitles from a file
+
+`SubtitleOverlay` draws them over the picture, because AVPlayer only draws subtitles that are part of the stream. Picture in Picture shows the player's layer alone, so they do not appear there.
+Their times count from the start of the programme, not of the stream, which may open with bumpers. They are saved by edit (`editID`), since each cut of a title has its own timing.
+While they are shown, the stream's own track is off, and `TrackMemory` ignores that change so it does not carry over to other titles.
 
 ## Where to make a change
 

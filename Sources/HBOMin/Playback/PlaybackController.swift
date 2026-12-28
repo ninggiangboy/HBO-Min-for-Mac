@@ -10,6 +10,10 @@ final class PlaybackController {
     /// True while a stream that broke off is being asked for again.
     private(set) var isRecovering = false
     let pictureInPicture = PictureInPicture()
+    /// Subtitles the viewer added to this title from a file.
+    private(set) var imported: ImportedSubtitles? {
+        didSet { native.hidesSubtitles = imported?.isShown == true }
+    }
     /// True while the native player is on screen.
     var isActive: Bool { native.player != nil }
 
@@ -20,6 +24,7 @@ final class PlaybackController {
     /// the stream's clock if it had already been playing.
     private let playOnSite: (CatalogItem, String?, Double?) -> Void
     private let systemControls = SystemControls()
+    private let subtitleStore = SubtitleStore(folder: AppFiles.folder.appending(path: "Subtitles"))
     private var recovery = PlaybackRecovery()
     private var task: Task<Void, Never>?
     private var progress: ProgressSync?
@@ -95,8 +100,39 @@ final class PlaybackController {
         let last = endProgress()
         native.stop()
         systemControls.stop()
-        (nowPlaying, upNext, isRecovering) = (nil, nil, false)
+        (nowPlaying, upNext, isRecovering, imported) = (nil, nil, false, nil)
         return last
+    }
+
+    /// Adds subtitles from a file to what is playing, in place of any added before. Returns false
+    /// when the file has none that can be read.
+    func importSubtitles(from file: URL) -> Bool {
+        guard let data = try? Data(contentsOf: file),
+              let subtitles = ImportedSubtitles(name: file.lastPathComponent, data: data) else { return false }
+        imported = subtitles
+        saveSubtitles()
+        return true
+    }
+
+    func showImportedSubtitles(_ shown: Bool) {
+        guard imported != nil, imported?.isShown != shown else { return }
+        imported?.isShown = shown
+        saveSubtitles()
+    }
+
+    /// Shows them this many seconds later than the file says.
+    func setSubtitleDelay(_ seconds: Double) {
+        imported?.delay = seconds
+        saveSubtitles()
+    }
+
+    private func saveSubtitles() {
+        guard let imported, let title = nowPlaying?.editID else { return }
+        do {
+            try subtitleStore.save(imported, for: title)
+        } catch {
+            AppLog.playback("imported subtitles not saved, error \((error as NSError).code)")
+        }
     }
 
     private func start(_ item: CatalogItem, offer: PlaybackOffer, session: String, again: Bool,
@@ -106,6 +142,7 @@ final class PlaybackController {
         let position = again ? max(native.time - (native.offer?.programmeStart ?? 0), 0) : saved
         let paused = again && native.isPaused
         native.onFailure = onFailure
+        if nowPlaying?.id != item.id { imported = item.editID.flatMap(subtitleStore.load) }
         nowPlaying = item
         isRecovering = false
         endProgress()

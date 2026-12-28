@@ -84,6 +84,11 @@
 "Subtitles" = "Phụ đề";
 "Off" = "Tắt";
 "Loading…" = "Đang tải…";
+"Import Subtitles…" = "Thêm phụ đề từ file…";
+"Delay: %@ s" = "Độ trễ: %@ giây";
+"Raise it when subtitles appear too early, lower it when they appear too late" = "Tăng khi phụ đề hiện quá sớm, giảm khi hiện quá muộn";
+"No subtitles could be read from this file." = "Không đọc được phụ đề từ file này.";
+"Choose an .srt or .vtt file." = "Hãy chọn file .srt hoặc .vtt.";
 "Playback Speed" = "Tốc độ phát";
 "Normal" = "Bình thường";
 "Full Screen" = "Toàn màn hình";
