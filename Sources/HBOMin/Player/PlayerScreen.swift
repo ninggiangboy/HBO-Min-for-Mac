@@ -1,0 +1,188 @@
+import AVFoundation
+import HBOMinCore
+import SwiftUI
+
+/// The film over the whole window, with controls that get out of its way and keyboard control.
+struct PlayerScreen: View {
+    let playback: PlaybackController
+    let video: AVPlayer
+    let close: () -> Void
+
+    @State private var showsChrome = true
+    @State private var pointerMoves = 0
+    @State private var isOverBar = false
+    @State private var isScrubbing = false
+    @State private var panel: PlayerPanel?
+    @State private var size = CGSize.zero
+    @State private var countdown = Self.wait
+    /// The item whose credits the viewer chose to watch.
+    @State private var stayed: String?
+    @AppStorage(Preference.syncProgress) private var syncProgress = false
+
+    private static let wait = 10
+    private var native: NativePlayer { playback.native }
+    private var next: CatalogItem? {
+        guard native.prompt == .upNext, stayed != playback.nowPlaying?.id else { return nil }
+        return playback.upNext
+    }
+    /// True while the viewer is using the controls, so they must not disappear.
+    private var holdsChrome: Bool { isOverBar || isScrubbing || panel != nil }
+    private var subtitleLine: Double? {
+        guard showsChrome else { return nil }
+        return SubtitleLift.linePercent(width: size.width, height: size.height,
+                                        pictureRatio: native.pictureRatio, barHeight: PlayerBar.height)
+    }
+    /// Keeps the prompts above the bar when it is there, and low on the picture when it is not.
+    private var promptBottom: Double { showsChrome ? PlayerBar.height + 8 : 36 }
+
+    var body: some View {
+        ZStack {
+            Color.black
+            PlayerSurface(player: video, pictureInPicture: playback.pictureInPicture, onKey: handle)
+            if playback.pictureInPicture.isActive {
+                Label("Playing in Picture in Picture", systemImage: "pip.fill").font(.title3).foregroundStyle(.secondary)
+            }
+            // Click to pause, double click for full screen. The two clicks of a double click cancel out.
+            Color.clear
+                .contentShape(.rect)
+                .gesture(TapGesture(count: 2).onEnded { NSApp.keyWindow?.toggleFullScreen(nil) })
+                .simultaneousGesture(TapGesture().onEnded {
+                    native.togglePlay()
+                    pointerMoves += 1
+                })
+            if !native.isSettled || native.isBuffering || playback.isRecovering {
+                ProgressView().controlSize(.large).allowsHitTesting(false)
+            }
+        }
+        .background(GeometryReader { proxy in
+            Color.clear.onChange(of: proxy.size, initial: true) { _, new in size = new }
+        })
+        .overlay(alignment: .topLeading) { if showsChrome { header } }
+        .overlay(alignment: .bottom) {
+            if showsChrome {
+                PlayerBar(playback: playback, panel: $panel, isScrubbing: $isScrubbing)
+                    .onHover { isOverBar = $0 }
+                    .onDisappear { isOverBar = false }
+                    .transition(.opacity)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            Group {
+                if let next { upNextButtons(next) } else { promptButton }
+            }
+            .padding(.trailing, 24)
+            .padding(.bottom, promptBottom)
+        }
+        .task(id: next?.id) {
+            countdown = Self.wait
+            guard next != nil else { return }
+            while countdown > 0 {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                // A pause also pauses the countdown; reaching the end does not.
+                if native.isPlaying || native.isAtEnd { countdown -= 1 }
+            }
+            playback.playNext()
+        }
+        .onChange(of: subtitleLine) { _, line in native.subtitleLift = line }
+        .onDisappear { native.subtitleLift = nil }
+        .ignoresSafeArea()
+        .environment(\.colorScheme, .dark)
+        .onContinuousHover { phase in
+            switch phase {
+            case .active: pointerMoves += 1
+            case .ended:
+                // Controls appearing under a resting pointer end the hover too, so check it really left.
+                let inside = NSApp.keyWindow?.frame.contains(NSEvent.mouseLocation) == true
+                if !inside, !holdsChrome { withAnimation { showsChrome = false } }
+            }
+        }
+        .task(id: [pointerMoves, holdsChrome ? 1 : 0]) {
+            withAnimation { showsChrome = true }
+            guard !holdsChrome else { return }
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            withAnimation { showsChrome = false }
+            NSCursor.setHiddenUntilMouseMoves(true)
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Button(action: close) {
+                Image(systemName: "chevron.left").font(.title3.weight(.semibold)).frame(width: 24, height: 28)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel("Back to Library")
+            .help("Back to Library")
+            if !syncProgress {
+                Text("Watch progress is not being saved (turn on in the Playback menu)")
+                    .font(.callout)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .glassEffect()
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 20)
+        // Clear of the window's close and zoom buttons.
+        .padding(.top, 36)
+        .transition(.opacity)
+    }
+
+    @ViewBuilder private var promptButton: some View {
+        if let (title, target) = skip {
+            Button(title) { native.seek(to: target) }
+                .buttonStyle(PromptStyle())
+        }
+    }
+
+    /// Two small buttons, so the credits stay in view. The first fills as the countdown runs.
+    private func upNextButtons(_ item: CatalogItem) -> some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            Text([item.title, item.subtitle].compactMap(\.self).joined(separator: " · "))
+                .font(.caption)
+                .lineLimit(1)
+                .frame(maxWidth: 280, alignment: .trailing)
+                .shadow(color: .black, radius: 4)
+            HStack(spacing: 8) {
+                Button("Watch Credits") { stayed = playback.nowPlaying?.id }
+                    .buttonStyle(PromptStyle())
+                Button("Next Episode (\(countdown))", systemImage: "play.fill") { playback.playNext() }
+                    .buttonStyle(PromptStyle(filled: 1 - Double(countdown) / Double(Self.wait)))
+            }
+        }
+        .foregroundStyle(.white)
+    }
+
+    private var skip: (LocalizedStringKey, Double)? {
+        switch native.prompt {
+        case .enterProgramme(let target): ("Skip to Start", target)
+        case .skip(.intro, let target): ("Skip Intro", target)
+        case .skip(.recap, let target): ("Skip Recap", target)
+        default: nil
+        }
+    }
+
+    private func handle(_ key: PlayerKey) -> Bool {
+        switch key {
+        case .playPause: native.togglePlay()
+        case .back: native.seek(by: -10)
+        case .forward: native.seek(by: 10)
+        case .accept:
+            if next != nil {
+                playback.playNext()
+            } else if let (_, target) = skip {
+                native.seek(to: target)
+            } else {
+                return false
+            }
+        case .close:
+            // Escape puts away an open list before it leaves the film.
+            if panel != nil { panel = nil } else { close() }
+        }
+        pointerMoves += 1
+        return true
+    }
+}

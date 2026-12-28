@@ -1,0 +1,101 @@
+/* App */
+"Language" = "Ngôn ngữ";
+"Same as System" = "Theo hệ thống";
+"The language changes the next time you open HBO Min." = "Ngôn ngữ sẽ đổi trong lần mở HBO Min tiếp theo.";
+
+/* Playback menu */
+"Playback" = "Phát";
+"Play / Pause" = "Phát / dừng";
+"Back 10 Seconds" = "Lùi 10 giây";
+"Forward 10 Seconds" = "Tới 10 giây";
+"Picture in Picture" = "Picture in Picture";
+"Playing in Picture in Picture" = "Đang phát trong Picture in Picture";
+"Subtitle Size" = "Cỡ phụ đề";
+"Small" = "Nhỏ";
+"Medium" = "Vừa";
+"Large" = "Lớn";
+"Extra Large" = "Rất lớn";
+"Save Watch Progress to Account" = "Ghi tiến độ xem lên tài khoản";
+"Keep on Top" = "Luôn nổi trên cùng";
+
+/* Go menu */
+"Go" = "Đi tới";
+"Back" = "Quay lại";
+"Reload" = "Tải lại";
+"Record API Structure (Reloads Page)" = "Ghi cấu trúc API (tải lại trang)";
+"Open Log Folder" = "Mở thư mục log";
+
+/* Sidebar */
+"Search" = "Tìm kiếm";
+"Home" = "Trang chủ";
+"Movies" = "Phim";
+"Series" = "Series";
+"Library" = "Thư viện";
+"My List" = "Danh sách của tôi";
+"Genres" = "Thể loại";
+"Action" = "Hành động";
+"Comedy" = "Hài";
+"Drama" = "Chính kịch";
+"Crime" = "Tội phạm";
+"Fantasy & Sci-Fi" = "Giả tưởng & Sci-Fi";
+"Horror" = "Kinh dị";
+"Kids & Family" = "Gia đình & Trẻ em";
+"Adult Animation" = "Hoạt hình người lớn";
+"Profile" = "Hồ sơ";
+"Switch Profile" = "Đổi hồ sơ";
+"Open Website" = "Mở trang web";
+
+/* Pages */
+"Find movies and series" = "Tìm phim và series";
+"Type a title, then press the down arrow to choose." = "Gõ tên để tìm, rồi nhấn mũi tên xuống để chọn.";
+"Movie or series title" = "Tên phim hoặc series";
+"Clear" = "Xoá";
+"Season" = "Mùa";
+"Season %@" = "Mùa %@";
+"Season %@, episode %@" = "Mùa %@, tập %@";
+"Featured title %lld" = "Phim nổi bật %lld";
+"Watch" = "Xem";
+"Open" = "Mở";
+"Details" = "Chi tiết";
+"Add to My List" = "Thêm vào danh sách";
+"In My List" = "Đã lưu";
+"Remove from My List" = "Bỏ khỏi danh sách";
+"My List could not be changed. Try again." = "Chưa sửa được danh sách. Hãy thử lại.";
+"View on Website" = "Trang trên web";
+"Scroll Back" = "Lùi hàng";
+"Scroll Forward" = "Tới hàng";
+"Sign In" = "Đăng nhập";
+"Try Again" = "Thử lại";
+"Nothing Here" = "Không có nội dung";
+"The library could not be read. Sign in, then try again." = "Chưa đọc được thư viện. Hãy đăng nhập rồi thử lại.";
+"The catalog server returned error %@." = "Máy chủ danh mục trả lỗi %@.";
+
+/* Player */
+"Back to Library" = "Về thư viện";
+"Watch progress is not being saved (turn on in the Playback menu)" = "Đang không ghi tiến độ xem (bật trong menu Phát)";
+"Watch Credits" = "Xem chữ cuối";
+"Next Episode" = "Tập tiếp theo";
+"Next Episode (%lld)" = "Tập tiếp theo (%lld)";
+"Skip to Start" = "Vào phim";
+"Skip Intro" = "Bỏ qua giới thiệu";
+"Skip Recap" = "Bỏ qua tóm tắt";
+"Audio and Subtitles" = "Âm thanh và phụ đề";
+"Audio" = "Âm thanh";
+"Subtitles" = "Phụ đề";
+"Off" = "Tắt";
+"Loading…" = "Đang tải…";
+"Playback Speed" = "Tốc độ phát";
+"Normal" = "Bình thường";
+"Full Screen" = "Toàn màn hình";
+"Play" = "Phát";
+"Pause" = "Tạm dừng";
+"Mute" = "Tắt tiếng";
+"Unmute" = "Bật tiếng";
+"Volume" = "Âm lượng";
+"Timeline" = "Thanh tua";
+"Time Watched" = "Thời gian đã xem";
+"Time Remaining" = "Thời gian còn lại";
+
+/* Website */
+"%@×%@, %@ of %@ frames dropped" = "%1$@×%2$@, rớt %3$@/%4$@ khung hình";
+"Recording API: %lld samples" = "Đang ghi API: %lld mẫu";

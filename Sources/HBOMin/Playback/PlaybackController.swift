@@ -1,0 +1,127 @@
+import HBOMinCore
+import SwiftUI
+
+/// Decides what plays: finds the stream, falls back to the site, and knows what comes next.
+@MainActor @Observable
+final class PlaybackController {
+    let native = NativePlayer()
+    private(set) var nowPlaying: CatalogItem?
+    private(set) var upNext: CatalogItem?
+    /// True while a stream that broke off is being asked for again.
+    private(set) var isRecovering = false
+    let pictureInPicture = PictureInPicture()
+    /// True while the native player is on screen.
+    var isActive: Bool { native.player != nil }
+
+    private let catalog: CatalogClient
+    private let streams: PlaybackClient
+    private let reports: ProgressClient
+    /// Plays an item on the site, given the route of the page it was started from, and the time on
+    /// the stream's clock if it had already been playing.
+    private let playOnSite: (CatalogItem, String?, Double?) -> Void
+    private let systemControls = SystemControls()
+    private var recovery = PlaybackRecovery()
+    private var task: Task<Void, Never>?
+    private var progress: ProgressSync?
+
+    init(catalog: CatalogClient, streams: PlaybackClient, reports: ProgressClient,
+         playOnSite: @escaping (CatalogItem, String?, Double?) -> Void) {
+        (self.catalog, self.streams, self.reports, self.playOnSite) = (catalog, streams, reports, playOnSite)
+    }
+
+    /// Plays natively when the service offers a readable stream, else in the web player.
+    func play(_ item: CatalogItem, route: String? = nil) {
+        task?.cancel()
+        upNext = nil
+        isRecovering = false
+        recovery = PlaybackRecovery()
+        guard let editID = item.editID else { return leaveToSite(item, route: route, at: nil) }
+        task = Task { [weak self] in await self?.begin(item, editID: editID, route: route, again: false) }
+    }
+
+    /// Asks for a stream and plays it. `again` carries on from where the last one broke off.
+    private func begin(_ item: CatalogItem, editID: String, route: String?, again: Bool) async {
+        let session = UUID().uuidString.lowercased()
+        let offer = await offer(editID: editID, session: session)
+        guard !Task.isCancelled else { return }
+        let retry = { [weak self] in
+            guard let self else { return }
+            self.recover(item, editID: editID, route: route)
+        }
+        guard let offer else { return retry() }
+        start(item, offer: offer, session: session, again: again, onFailure: retry)
+        guard upNext == nil, let videoID = item.videoID else { return }
+        let next = await catalog.video(after: videoID)
+        if !Task.isCancelled { upNext = next }
+    }
+
+    /// Asks for the stream again after a break, or leaves it to the site when that does not help.
+    private func recover(_ item: CatalogItem, editID: String, route: String?) {
+        let hadPlayed = native.isSettled && nowPlaying?.id == item.id
+        guard let delay = recovery.delay(afterBreakAt: native.time, hadPlayed: hadPlayed) else {
+            let played = isRecovering || hadPlayed
+            return leaveToSite(item, route: route, at: played ? native.time : nil)
+        }
+        isRecovering = true
+        AppLog.playback("native trying again")
+        task?.cancel()
+        task = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            if !Task.isCancelled { await self?.begin(item, editID: editID, route: route, again: true) }
+        }
+    }
+
+    private func leaveToSite(_ item: CatalogItem, route: String?, at time: Double?) {
+        _ = close()
+        playOnSite(item, route, time)
+    }
+
+    func playNext() {
+        if let upNext { play(upNext) }
+    }
+
+    /// Records where the current playback stopped. Must run before the player is torn down.
+    /// Returns the report still being sent, if any.
+    @discardableResult
+    func endProgress() -> Task<Void, Never>? {
+        let last = progress?.finish()
+        progress = nil
+        return last
+    }
+
+    /// Stops native playback. Returns the report still being sent, if any.
+    func close() -> Task<Void, Never>? {
+        task?.cancel()
+        let last = endProgress()
+        native.stop()
+        systemControls.stop()
+        (nowPlaying, upNext, isRecovering) = (nil, nil, false)
+        return last
+    }
+
+    private func start(_ item: CatalogItem, offer: PlaybackOffer, session: String, again: Bool,
+                       onFailure: @escaping () -> Void) {
+        let saved = (item.progress ?? 0) < 1 ? item.position : nil
+        // Read before the old stream is torn down. The viewer may have moved while it was broken.
+        let position = again ? max(native.time - (native.offer?.programmeStart ?? 0), 0) : saved
+        let paused = again && native.isPaused
+        native.onFailure = onFailure
+        nowPlaying = item
+        isRecovering = false
+        endProgress()
+        native.play(offer, resumeAt: position, paused: paused)
+        systemControls.start(self)
+        progress = ProgressSync(native: native, item: item, offer: offer, session: session, client: reports)
+        progress?.start()
+    }
+
+    private func offer(editID: String, session: String) async -> PlaybackOffer? {
+        do {
+            return try await streams.offer(editID: editID, session: session)
+        } catch {
+            let status = (error as? NoStreamError)?.status.map(String.init)
+            AppLog.playback("native no stream, status \(status ?? "none")")
+            return nil
+        }
+    }
+}

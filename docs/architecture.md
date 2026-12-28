@@ -1,0 +1,60 @@
+# Architecture
+
+The macOS app is two targets in one Swift package:
+
+- **`HBOMinCore`**: pure logic, with no import of WebKit, AVKit or SwiftUI. Every rule that a test can check lives here.
+- **`HBOMin`**: the part that touches the system: web view, player, interface.
+
+## Parts
+
+| Folder | Responsibility |
+|---|---|
+| `HBOMinCore/API` | Everything that talks to the service. `ServiceTransport` is the boundary; `PageScripts+Bridge` is the part that runs inside the page |
+| `HBOMinCore/API/Catalog` | `CatalogClient` (reads the catalog, edits My List), addresses (`CatalogPath`), turning JSON into models |
+| `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress |
+| `HBOMinCore/Site` | Controls the website: scripts for the web player, and recording API samples with sensitive data removed |
+| `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position |
+| `HBOMin/App` | Entry point, menus, and `AppModel`, which connects the parts |
+| `HBOMin/Site` | The signed-in web view and `PageTransport`, the real implementation of `ServiceTransport` |
+| `HBOMin/Playback` | `PlaybackController` decides what to play; `NativePlayer` plays one stream, `SystemControls` handles media keys and Control Center, `PictureInPicture` handles the floating window |
+| `HBOMin/Player`, `HBOMin/Library` | The watching interface and the browsing interface |
+| `HBOMin/Support` | Setting keys (`Preference`), logs, accent color, interface language (`AppLanguage`) |
+| `Resources/AppIcon.icon` | Icon Composer icon, compiled by `actool` during packaging |
+| `Resources/*.lproj` | Interface translations, copied into the app by `scripts/build-app.sh` |
+
+## Rules
+
+1. **Every API call that needs a sign-in goes through `ServiceTransport`.** The call runs inside the signed-in page, so the token never leaves the page. The exceptions are the FairPlay certificate and key (`LicenceClient`), video streams and images: they do not use the signed-in session, so they are loaded directly from the addresses the service returns.
+2. **`Site` and `Playback` do not know about each other.** Anything that needs both (going back, reloading, switching to the web player) lives in `AppModel`.
+3. **Views in `Library` take `AppModel` from the environment. Views in `Player` receive a `PlaybackController` and a `close` closure**, so they do not depend on the library.
+4. **The bridge can only write to the addresses in `writes` and `listed`** in `PageScripts+Bridge.swift`. The My List server comes from the routing table that the page itself loads on opening; without that table, nothing is sent.
+5. **Log only through `AppLog`**, and never log paths, queries or tokens.
+6. **Do not change the strings in `Preference`**: changing them loses saved settings.
+7. **Interface text is written in English in the code; translations live in `Resources/vi.lproj/Localizable.strings`.** Outside views, use `String(localized:)`. Untranslated strings appear in English. Numbers that should not have grouping separators (season, episode, error code) are converted to `String` before interpolation.
+
+## When a stream breaks
+
+`PlaybackController` requests a new stream and resumes from the same position, up to three times (`PlaybackRecovery`), before switching to the web player.
+A stream that never managed to play switches to the web player immediately. The FairPlay key lasts about 6 hours (measured on 2026-12-28); the app requests a renewal 5 minutes before it expires.
+
+## Where to make a change
+
+| Change | Where |
+|---|---|
+| Add or edit a sidebar item | `Library/LibrarySection.swift`, and add it to the list in `LibraryView` if it is not a genre |
+| The service changes catalog addresses | `API/Catalog/CatalogPath.swift` |
+| The service changes the catalog JSON format | `API/Catalog/ResourceGraph.swift` (single items), `API/Catalog/Catalog.swift` (whole pages) |
+| The service rejects playback requests | `API/Playback/PlaybackRequest.swift` (version, device declaration) |
+| Add a kind of API call | A client in `API/`; if it writes data, add the address to `writes` in `PageScripts+Bridge.swift` |
+| Add a new skip button | `PlaybackMarker` in `PlaybackOffer.swift`, `PlayerPrompt.swift`, then `PlayerScreen.skip` |
+| Add a button to the control bar | `Player/PlayerBar.swift` |
+| Add a menu command or keyboard shortcut | `App/AppMenus.swift` |
+| Add or edit interface text | The English string where it is used, then its translation in `Resources/vi.lproj` |
+| Add a language | A `Resources/<code>.lproj` folder, then add it to `AppLanguage` |
+| Add a setting | A key in `Preference`, then `@AppStorage` or `UserDefaults` |
+
+## Testing
+
+`swift test` needs no network: clients use a fake transport, and page scripts run in a real web view with a fake `fetch`.
+`scripts/build-app.sh --run` packages and opens the app; `--install` packages it and copies it to `/Applications` (quit the app first); `--zip <folder>` packages it as a zip for a release. During playback, screenshots come out black because of DRM, so this part has to be checked by eye;
+the playback state is in `playback.log` (Go menu → Open Log Folder).
