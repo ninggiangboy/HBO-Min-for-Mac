@@ -21,6 +21,7 @@ The macOS app is two targets in one Swift package:
 | `HBOMin/Support` | Setting keys (`Preference`), logs, accent color, interface language (`AppLanguage`) |
 | `Resources/AppIcon.icon` | Icon Composer icon, compiled by `actool` during packaging |
 | `Resources/*.lproj` | Interface translations, copied into the app by `scripts/build-app.sh` |
+| `scripts` | `build-app.sh` builds and signs the app, `make-dmg.sh` packs it into a disk image, `draw-dmg-background.swift` draws the picture behind the icons in its window |
 
 ## Rules
 
@@ -56,5 +57,14 @@ A stream that never managed to play switches to the web player immediately. The 
 ## Testing
 
 `swift test` needs no network: clients use a fake transport, and page scripts run in a real web view with a fake `fetch`.
-`scripts/build-app.sh --run` packages and opens the app; `--install` packages it and copies it to `/Applications` (quit the app first); `--dmg <folder>` packages it as a disk image for a release, with the window laid out by `scripts/make-dmg.sh`. During playback, screenshots come out black because of DRM, so this part has to be checked by eye;
+`scripts/build-app.sh --run` packages and opens the app; `--install` packages it and copies it to `/Applications` (quit the app first); `--dmg <folder>` packages it as a disk image (see below). During playback, screenshots come out black because of DRM, so this part has to be checked by eye;
 the playback state is in `playback.log` (Go menu → Open Log Folder).
+
+## Releasing
+
+1. Raise `CFBundleShortVersionString` and `CFBundleVersion` in `scripts/build-app.sh`, then commit and push.
+2. Run `scripts/build-app.sh --dmg <folder>`. Finder lays out the window, so this needs a logged-in Mac; the first run asks for permission to control Finder. Eject any open HBO Min disk first.
+3. Open the disk image and check the window.
+4. Publish it: `gh release create v<version> <folder>/HBO-Min-<version>-macos-arm64.dmg`, with the install steps from the README in the notes.
+
+The app is signed ad hoc and not notarized, which is why the first launch needs **Open Anyway**. Removing that step takes a Developer ID certificate from the paid Apple Developer Program.

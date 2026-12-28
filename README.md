@@ -29,6 +29,8 @@ Requires macOS 27 or later on Apple silicon.
 3. Open HBO Min from Applications. The app is not notarized by Apple, so macOS blocks it the first time: close the message, go to **System Settings → Privacy & Security**, and choose **Open Anyway** next to HBO Min. This is needed only once per download.
 4. Choose **Sign In**, and sign in on the HBO Max page.
 
+<img src="docs/images/install.png" width="500" alt="The disk image window, with HBO Min on the left and the Applications folder on the right">
+
 If you prefer the terminal, this does the same as step 3:
 
 ```sh
@@ -36,6 +38,20 @@ xattr -dr com.apple.quarantine "/Applications/HBO Min.app"
 ```
 
 Watch progress is **not** saved to your account by default. Turn it on with Playback → Save Watch Progress to Account.
+
+### Update
+
+The app does not update itself. Quit HBO Min, install the new `.dmg` the same way, and choose **Replace** when asked. You stay signed in and keep your settings.
+
+### Uninstall
+
+Quit HBO Min and move it from Applications to the Trash. To also remove your sign-in, settings and logs:
+
+```sh
+cd ~/Library && rm -rf "Application Support/HBO Min" {WebKit,Caches,HTTPStorages}/local.hbomin.client \
+  HTTPStorages/local.hbomin.client.binarycookies
+defaults delete local.hbomin.client
+```
 
 ## Keyboard
 
