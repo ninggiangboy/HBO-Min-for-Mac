@@ -17,7 +17,7 @@ The macOS app is two targets in one Swift package:
 | `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position |
 | `HBOMin/App` | Entry point, menus, and `AppModel`, which connects the parts |
 | `HBOMin/Site` | The signed-in web view and `PageTransport`, the real implementation of `ServiceTransport` |
-| `HBOMin/Playback` | `PlaybackController` decides what to play; `NativePlayer` plays one stream, `SystemControls` handles media keys and Control Center, `PictureInPicture` handles the floating window |
+| `HBOMin/Playback` | `PlaybackController` decides what to play; `NativePlayer` plays one stream, `EpisodeBrowser` holds the episodes to switch to, `SystemControls` handles media keys and Control Center, `PictureInPicture` handles the floating window |
 | `HBOMin/Player`, `HBOMin/Library` | The watching interface and the browsing interface |
 | `HBOMin/Support` | Setting keys (`Preference`), logs, accent color, interface language (`AppLanguage`) |
 | `Resources/AppIcon.icon` | Icon Composer icon, compiled by `actool` during packaging |
@@ -28,11 +28,19 @@ The macOS app is two targets in one Swift package:
 
 1. **Every API call that needs a sign-in goes through `ServiceTransport`.** The call runs inside the signed-in page, so the token never leaves the page. The exceptions are the FairPlay certificate and key (`LicenceClient`), video streams and images: they do not use the signed-in session, so they are loaded directly from the addresses the service returns.
 2. **`Site` and `Playback` do not know about each other.** Anything that needs both (going back, reloading, switching to the web player) lives in `AppModel`.
-3. **Views in `Library` take `AppModel` from the environment. Views in `Player` receive a `PlaybackController` and a `close` closure**, so they do not depend on the library.
+3. **Views in `Library` take `AppModel` from the environment. Views in `Player` receive a `PlaybackController` and closures for what reaches beyond it (`close`, `expand`, `showDetails`)**, so they do not depend on the library.
 4. **The bridge can only write to the addresses in `writes` and `listed`** in `PageScripts+Bridge.swift`. The My List server comes from the routing table that the page itself loads on opening; without that table, nothing is sent.
 5. **Log only through `AppLog`**, and never log paths, queries or tokens.
 6. **Do not change the strings in `Preference`**: changing them loses saved settings.
 7. **Interface text is written in English in the code; translations live in `Resources/vi.lproj/Localizable.strings`.** Outside views, use `String(localized:)`. Untranslated strings appear in English. Numbers that should not have grouping separators (season, episode, error code) are converted to `String` before interpolation.
+
+## The small player
+
+Leaving the film does not end it: `PlaybackController.isMinimized` moves it from `PlayerScreen` to `MiniPlayer`, over the library.
+There is one `FilmView`, owned by `PictureInPicture`, and the two take turns holding it, so neither the stream nor Picture in Picture restarts.
+`LibraryView` draws `MiniPlayer` outside its navigation, because opening a page takes the previous one out of the window.
+Choosing another title opens it over the window; the next episode stays where the last one was. There is no countdown in the bar, so the next episode starts at the very end.
+Opening the site goes through `AppModel.openSite`, which stops the film first: the site may play too, or change the profile.
 
 ## When a stream breaks
 
@@ -56,6 +64,8 @@ While they are shown, the stream's own track is off, and `TrackMemory` ignores t
 | Add a kind of API call | A client in `API/`; if it writes data, add the address to `writes` in `PageScripts+Bridge.swift` |
 | Add a new skip button | `PlaybackMarker` in `PlaybackOffer.swift`, `PlayerPrompt.swift`, then `PlayerScreen.skip` |
 | Add a button to the control bar | `Player/PlayerBar.swift` |
+| Add a key in the player | `PlayerKey` in `Player/PlayerSurface.swift`, then `PlayerScreen.handle` |
+| Change the list of episodes in the player | `Player/EpisodePanel.swift`; what it shows comes from `CatalogClient.episodes` |
 | Add a menu command or keyboard shortcut | `App/AppMenus.swift` |
 | Add or edit interface text | The English string where it is used, then its translation in `Resources/vi.lproj` |
 | Add a language | A `Resources/<code>.lproj` folder, then add it to `AppLanguage` |

@@ -7,6 +7,8 @@ struct LibraryView: View {
 
     @AppStorage(Preference.showsGenres) private var showsGenres = true
     @State private var profileName: String?
+    /// Where the pages begin, beside the sidebar.
+    @State private var pagesStart = 0.0
 
     var body: some View {
         NavigationSplitView {
@@ -27,8 +29,8 @@ struct LibraryView: View {
             }
             .safeAreaBar(edge: .bottom) {
                 Menu {
-                    Button("Switch Profile", systemImage: "person.2") { model.site.show("/profile-picker") }
-                    Button("Open Website", systemImage: "safari") { model.site.show() }
+                    Button("Switch Profile", systemImage: "person.2") { model.openSite("/profile-picker") }
+                    Button("Open Website", systemImage: "safari") { model.openSite() }
                 } label: {
                     Label {
                         Text(profileName ?? String(localized: "Profile")).font(.body.weight(.medium)).lineLimit(1)
@@ -58,11 +60,22 @@ struct LibraryView: View {
                 }
                 .navigationTitle(model.section.title)
                 .toolbar(removing: .title)
+                .modifier(MiniPlayerRoom(playback: model.playback, start: $pagesStart))
                 .navigationDestination(for: String.self) { route in
                     PageView(path: CatalogPath.route(route), route: route,
                              isFront: model.path.last == route, back: { _ = model.path.popLast() })
                         .toolbar(removing: .title)
+                        .modifier(MiniPlayerRoom(playback: model.playback, start: $pagesStart))
                 }
+            }
+        }
+        // Over the pages rather than among them: opening one takes the last one out of the window.
+        .overlay(alignment: .bottom) {
+            if model.playback.isMinimized, let video = model.playback.native.player {
+                MiniPlayer(playback: model.playback, video: video,
+                           expand: model.expandPlayer, close: model.closePlayer)
+                    .padding(.leading, pagesStart)
+                    .transition(.opacity)
             }
         }
         .tint(Theme.accent)
@@ -70,5 +83,18 @@ struct LibraryView: View {
 
     private func entry(_ entry: LibrarySection) -> some View {
         Label(entry.title, systemImage: entry.icon).tag(entry).listItemTint(Theme.accent)
+    }
+}
+
+/// Leaves room under a page for its last row to scroll clear of the small player, and tells where
+/// the page begins so the player can be centred under it.
+private struct MiniPlayerRoom: ViewModifier {
+    let playback: PlaybackController
+    @Binding var start: Double
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: Double.self) { $0.frame(in: .global).minX } action: { start = $0 }
+            .safeAreaPadding(.bottom, playback.isMinimized ? MiniPlayer.height : 0)
     }
 }

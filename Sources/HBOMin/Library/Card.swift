@@ -23,7 +23,7 @@ struct Card: View {
         VStack(alignment: .leading, spacing: 2) {
             Artwork(url: isWide ? item.landscape : item.poster ?? item.landscape,
                     width: width, ratio: isWide ? 16 / 9 : 2 / 3)
-                .overlay(alignment: .bottom) { progress }
+                .overlay(alignment: .bottom) { WatchedBar(progress: item.progress, width: width) }
                 .clipShape(Self.shape)
                 .overlay { Self.shape.strokeBorder(.primary.opacity(0.1)) }
                 .overlay {
@@ -42,14 +42,21 @@ struct Card: View {
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: 0.15), value: raised)
     }
+}
 
-    @ViewBuilder private var progress: some View {
-        if let progress = item.progress, progress < 1 {
-            let length = width - 24
+/// How far a video has been watched, along the bottom of its picture.
+struct WatchedBar: View {
+    let progress: Double?
+    let width: CGFloat
+    var inset: CGFloat = 12
+
+    var body: some View {
+        if let progress, progress < 1 {
+            let length = width - 2 * inset
             Capsule().fill(.white.opacity(0.35))
                 .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: max(length * progress, 4)) }
                 .frame(width: length, height: 4)
-                .padding(.vertical, 12)
+                .padding(.vertical, inset)
                 .frame(width: width)
                 .background(LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom))
         }

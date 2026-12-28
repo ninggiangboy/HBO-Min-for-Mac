@@ -9,49 +9,86 @@ final class PlaybackController {
     private(set) var upNext: CatalogItem?
     /// True while a stream that broke off is being asked for again.
     private(set) var isRecovering = false
+    /// True while another video has been asked for and the last one is still on screen.
+    private(set) var isSwitching = false
+    let episodes: EpisodeBrowser
     let pictureInPicture = PictureInPicture()
     /// Subtitles the viewer added to this title from a file.
     private(set) var imported: ImportedSubtitles? {
         didSet { native.hidesSubtitles = imported?.isShown == true }
     }
-    /// True while the native player is on screen.
+    /// True while the film plays in the small bar, with the library in view.
+    private(set) var isMinimized = false
+    /// True while there is nothing to see yet, or not any more.
+    var isWaiting: Bool { !native.isSettled || native.isBuffering || isRecovering || isSwitching }
+    /// True while the native player has a film, whether over the window or in the small bar.
     var isActive: Bool { native.player != nil }
+    /// True when there are other episodes to choose from.
+    var isSeries: Bool { nowPlaying?.videoType == "episode" && nowPlaying?.route != nil }
 
     private let catalog: CatalogClient
     private let streams: PlaybackClient
     private let reports: ProgressClient
-    /// Plays an item on the site, given the route of the page it was started from, and the time on
-    /// the stream's clock if it had already been playing.
-    private let playOnSite: (CatalogItem, String?, Double?) -> Void
+    /// Plays an item on the site, given the time on the stream's clock if it had already been playing.
+    private let playOnSite: (CatalogItem, Double?) -> Void
     private let systemControls = SystemControls()
     private let subtitleStore = SubtitleStore(folder: AppFiles.folder.appending(path: "Subtitles"))
     private var recovery = PlaybackRecovery()
+    /// True when the stream being asked for should open over the window.
+    private var opensFull = false
     private var task: Task<Void, Never>?
     private var progress: ProgressSync?
 
     init(catalog: CatalogClient, streams: PlaybackClient, reports: ProgressClient,
-         playOnSite: @escaping (CatalogItem, String?, Double?) -> Void) {
+         playOnSite: @escaping (CatalogItem, Double?) -> Void) {
+        episodes = EpisodeBrowser(catalog: catalog)
         (self.catalog, self.streams, self.reports, self.playOnSite) = (catalog, streams, reports, playOnSite)
     }
 
     /// Plays natively when the service offers a readable stream, else in the web player.
+    /// `route` is the page it was started from, for an item that does not name its own.
     func play(_ item: CatalogItem, route: String? = nil) {
+        // Starting over would lose the place of what is already playing in the small bar.
+        if isActive, !isSwitching, let editID = item.editID, editID == nowPlaying?.editID {
+            if native.isPaused { native.togglePlay() }
+            return expand()
+        }
+        opensFull = true
+        change(to: item, route: route)
+    }
+
+    /// Shrinks the film into the small bar.
+    func minimize() {
+        opensFull = false
+        if isActive { isMinimized = true }
+    }
+
+    func expand() { isMinimized = false }
+
+    /// Plays another video where the last one was, over the window or in the small bar.
+    private func change(to item: CatalogItem, route: String?) {
+        var item = item
+        item.route = item.route ?? route
         task?.cancel()
+        // What was playing waits for the new stream, and may no longer ask for its own again.
+        isSwitching = isActive
+        native.onFailure = nil
+        native.player?.pause()
         upNext = nil
         isRecovering = false
         recovery = PlaybackRecovery()
-        guard let editID = item.editID else { return leaveToSite(item, route: route, at: nil) }
-        task = Task { [weak self] in await self?.begin(item, editID: editID, route: route, again: false) }
+        guard let editID = item.editID else { return leaveToSite(item, at: nil) }
+        task = Task { [weak self, item] in await self?.begin(item, editID: editID, again: false) }
     }
 
     /// Asks for a stream and plays it. `again` carries on from where the last one broke off.
-    private func begin(_ item: CatalogItem, editID: String, route: String?, again: Bool) async {
+    private func begin(_ item: CatalogItem, editID: String, again: Bool) async {
         let session = UUID().uuidString.lowercased()
         let offer = await offer(editID: editID, session: session)
         guard !Task.isCancelled else { return }
         let retry = { [weak self] in
             guard let self else { return }
-            self.recover(item, editID: editID, route: route)
+            self.recover(item, editID: editID)
         }
         guard let offer else { return retry() }
         start(item, offer: offer, session: session, again: again, onFailure: retry)
@@ -61,28 +98,33 @@ final class PlaybackController {
     }
 
     /// Asks for the stream again after a break, or leaves it to the site when that does not help.
-    private func recover(_ item: CatalogItem, editID: String, route: String?) {
+    private func recover(_ item: CatalogItem, editID: String) {
         let hadPlayed = native.isSettled && nowPlaying?.id == item.id
         guard let delay = recovery.delay(afterBreakAt: native.time, hadPlayed: hadPlayed) else {
             let played = isRecovering || hadPlayed
-            return leaveToSite(item, route: route, at: played ? native.time : nil)
+            return leaveToSite(item, at: played ? native.time : nil)
         }
         isRecovering = true
         AppLog.playback("native trying again")
         task?.cancel()
         task = Task { [weak self] in
             try? await Task.sleep(for: delay)
-            if !Task.isCancelled { await self?.begin(item, editID: editID, route: route, again: true) }
+            if !Task.isCancelled { await self?.begin(item, editID: editID, again: true) }
         }
     }
 
-    private func leaveToSite(_ item: CatalogItem, route: String?, at time: Double?) {
+    private func leaveToSite(_ item: CatalogItem, at time: Double?) {
         _ = close()
-        playOnSite(item, route, time)
+        playOnSite(item, time)
     }
 
     func playNext() {
-        if let upNext { play(upNext) }
+        if let upNext { change(to: upNext, route: nowPlaying?.route) }
+    }
+
+    /// Switches to another episode of the series that is playing.
+    func switchTo(_ episode: CatalogItem) {
+        if episode.videoID != nowPlaying?.videoID { change(to: episode, route: nowPlaying?.route) }
     }
 
     /// Records where the current playback stopped. Must run before the player is torn down.
@@ -100,7 +142,10 @@ final class PlaybackController {
         let last = endProgress()
         native.stop()
         systemControls.stop()
-        (nowPlaying, upNext, isRecovering, imported) = (nil, nil, false, nil)
+        pictureInPicture.end()
+        episodes.reset()
+        (isMinimized, opensFull) = (false, false)
+        (nowPlaying, upNext, isRecovering, isSwitching, imported) = (nil, nil, false, false, nil)
         return last
     }
 
@@ -142,9 +187,14 @@ final class PlaybackController {
         let position = again ? max(native.time - (native.offer?.programmeStart ?? 0), 0) : saved
         let paused = again && native.isPaused
         native.onFailure = onFailure
-        if nowPlaying?.id != item.id { imported = item.editID.flatMap(subtitleStore.load) }
+        if nowPlaying?.id != item.id {
+            imported = item.editID.flatMap(subtitleStore.load)
+            episodes.reset()
+        }
         nowPlaying = item
-        isRecovering = false
+        (isRecovering, isSwitching) = (false, false)
+        if opensFull { isMinimized = false }
+        opensFull = false
         endProgress()
         native.play(offer, resumeAt: position, paused: paused)
         systemControls.start(self)

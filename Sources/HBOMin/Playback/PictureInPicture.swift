@@ -1,5 +1,28 @@
 import AVKit
 
+/// The layer the film is drawn in. There is one, moved to wherever the film is on show, so that
+/// picture in picture carries on when the player is shrunk or opened.
+final class FilmView: NSView {
+    let playerLayer = AVPlayerLayer()
+
+    init() {
+        super.init(frame: .zero)
+        wantsLayer = true
+        autoresizingMask = [.width, .height]
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func makeBackingLayer() -> CALayer { playerLayer }
+
+    func show(_ player: AVPlayer, in container: NSView) {
+        if playerLayer.player !== player { playerLayer.player = player }
+        guard superview !== container else { return }
+        frame = container.bounds
+        container.addSubview(self)
+    }
+}
+
 /// Floats the film in the system's small window, over other apps.
 @MainActor @Observable
 final class PictureInPicture: NSObject {
@@ -8,24 +31,27 @@ final class PictureInPicture: NSObject {
 
     @ObservationIgnored private var controller: AVPictureInPictureController?
     @ObservationIgnored private var observation: NSKeyValueObservation?
-    @ObservationIgnored private weak var view: NSView?
+    @ObservationIgnored private let film = FilmView()
 
-    /// Follows the layer the film is drawn in. The view brings its window back afterwards.
-    func attach(_ layer: AVPlayerLayer, in view: NSView) {
-        guard let controller = AVPictureInPictureController(playerLayer: layer) else { return }
+    /// Draws the film in this view, taking it from wherever it was drawn before.
+    func show(_ player: AVPlayer, in container: NSView) {
+        film.show(player, in: container)
+        guard controller == nil, let controller = AVPictureInPictureController(playerLayer: film.playerLayer) else { return }
         controller.delegate = self
-        (self.controller, self.view) = (controller, view)
+        self.controller = controller
         observation = controller.observe(\.isPictureInPicturePossible, options: .initial) { [weak self] _, _ in
             Task { @MainActor in self?.isPossible = self?.controller?.isPictureInPicturePossible ?? false }
         }
     }
 
-    func detach(from view: NSView) {
-        guard self.view === view else { return }
+    /// Call when the film is closed.
+    func end() {
         controller?.stopPictureInPicture()
         observation = nil
         controller = nil
         (isPossible, isActive) = (false, false)
+        film.playerLayer.player = nil
+        film.removeFromSuperview()
     }
 
     func toggle() {
@@ -55,7 +81,7 @@ extension PictureInPicture: @preconcurrency AVPictureInPictureControllerDelegate
                                     restoreUserInterfaceForPictureInPictureStopWithCompletionHandler
                                     completionHandler: @escaping (Bool) -> Void) {
         NSApp.activate()
-        view?.window?.makeKeyAndOrderFront(nil)
+        film.window?.makeKeyAndOrderFront(nil)
         completionHandler(true)
     }
 }

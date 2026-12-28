@@ -3,8 +3,17 @@ import SwiftUI
 
 /// A bar that thickens under the pointer, showing the time it points at.
 struct Scrubber: View {
+    /// How it looks where it is.
+    struct Style {
+        var color = Color.white
+        var thickness = 6.0, activeThickness = 10.0, height = 20.0
+        /// Where the time under the pointer is, and how dark the shape behind it is.
+        var labelY = -26.0, labelShade = 0.0
+    }
+
     let elapsed, buffered, length: Double
     @Binding var isScrubbing: Bool
+    var style = Style()
     let seek: (Double) -> Void
 
     @State private var hover: Double?
@@ -15,11 +24,11 @@ struct Scrubber: View {
             let width = proxy.size.width
             let played = drag ?? fraction(elapsed)
             let active = drag != nil || hover != nil
-            let thickness = active ? 10.0 : 6.0
+            let thickness = active ? style.activeThickness : style.thickness
             ZStack(alignment: .leading) {
-                Rectangle().fill(.white.opacity(0.2)).frame(height: thickness)
-                Rectangle().fill(.white.opacity(0.2)).frame(width: width * fraction(buffered), height: thickness)
-                Rectangle().fill(.white).frame(width: width * played, height: thickness)
+                Rectangle().fill(style.color.opacity(0.2)).frame(height: thickness)
+                Rectangle().fill(style.color.opacity(0.2)).frame(width: width * fraction(buffered), height: thickness)
+                Rectangle().fill(style.color).frame(width: width * played, height: thickness)
             }
             .clipShape(.capsule)
             .animation(.easeOut(duration: 0.15), value: active)
@@ -30,8 +39,12 @@ struct Scrubber: View {
                     Text(Timecode.string(point * length))
                         .font(.callout.monospacedDigit().weight(.semibold))
                         .shadow(color: .black, radius: 3)
+                        .foregroundStyle(.white)
                         .fixedSize()
-                        .position(x: min(max(width * point, 24), width - 24), y: -26)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(.black.opacity(style.labelShade), in: .capsule)
+                        .position(x: min(max(width * point, 24), width - 24), y: style.labelY)
                 }
             }
             .onContinuousHover { phase in
@@ -48,7 +61,7 @@ struct Scrubber: View {
                     isScrubbing = false
                 })
         }
-        .frame(height: 20)
+        .frame(height: style.height)
         // The bar can be hidden in the middle of a drag.
         .onDisappear { isScrubbing = false }
         .accessibilityElement()

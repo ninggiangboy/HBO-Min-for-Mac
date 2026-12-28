@@ -19,7 +19,7 @@ final class AppModel {
     private var savedChanges: [String: Bool] = [:]
 
     /// True while the film or the site is over the library.
-    var isLibraryCovered: Bool { site.isShowing || playback.isActive }
+    var isLibraryCovered: Bool { site.isShowing || (playback.isActive && !playback.isMinimized) }
 
     init() {
         let site = SiteSession()
@@ -28,8 +28,8 @@ final class AppModel {
         self.site = site
         self.catalog = catalog
         playback = PlaybackController(catalog: catalog, streams: PlaybackClient(transport: transport),
-                                      reports: ProgressClient(transport: transport)) { [weak site] item, route, time in
-            site?.play(watch: item.watch, route: item.route ?? route, at: time)
+                                      reports: ProgressClient(transport: transport)) { [weak site] item, time in
+            site?.play(watch: item.watch, route: item.route, at: time)
         }
     }
 
@@ -41,10 +41,9 @@ final class AppModel {
         path = []
     }
 
-    /// Goes to a sidebar entry from anywhere, leaving the film or the site.
+    /// Goes to a sidebar entry from anywhere, shrinking the film or leaving the site.
     func go(to target: LibrarySection) {
-        closePlayer()
-        if site.isShowing { returnToLibrary() }
+        if site.isShowing { returnToLibrary() } else { minimizePlayer() }
         select(target)
     }
 
@@ -58,8 +57,8 @@ final class AppModel {
     }
 
     func goBack() {
-        if playback.isActive {
-            closePlayer()
+        if playback.isActive, !playback.isMinimized {
+            minimizePlayer()
         } else if site.isShowing {
             returnToLibrary()
         } else {
@@ -95,6 +94,31 @@ final class AppModel {
         return accepted
     }
 
+    /// Shows the site itself. The film stops: the site may play too, or change the profile.
+    func openSite(_ path: String = "/") {
+        guard playback.isActive else { return site.show(path) }
+        guard let last = playback.close() else { return site.show(path) }
+        var opened = false
+        func open() {
+            if !opened { site.show(path) }
+            opened = true
+        }
+        // Leaving the page would cut off the last report, which is sent from it.
+        Task { await last.value; open() }
+        // A dead connection must not keep the site away.
+        Task { try? await Task.sleep(for: .seconds(2)); open() }
+    }
+
+    /// Shrinks the film into the small bar and refreshes the library behind it.
+    func minimizePlayer() {
+        withAnimation(.smooth(duration: 0.35)) { playback.minimize() }
+        libraryVersion += 1
+    }
+
+    func expandPlayer() {
+        withAnimation(.smooth(duration: 0.35)) { playback.expand() }
+    }
+
     /// Leaves the native player and refreshes the library.
     func closePlayer() {
         let last = playback.close()
@@ -103,6 +127,13 @@ final class AppModel {
             await last?.value
             libraryVersion += 1
         }
+    }
+
+    /// Shrinks the film and opens the page of the film or series it is.
+    func showDetails() {
+        guard let route = playback.nowPlaying?.route else { return }
+        minimizePlayer()
+        if path.last != route { path.append(route) }
     }
 
     // MARK: Playback, in whichever player is in use

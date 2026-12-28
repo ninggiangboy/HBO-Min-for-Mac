@@ -65,7 +65,7 @@ final class SystemControls {
     private static func state(of playback: PlaybackController) -> State {
         let native = playback.native
         return State(title: playback.nowPlaying?.title ?? "", subtitle: playback.nowPlaying?.subtitle ?? "",
-                     isPaused: native.isPaused || native.isBuffering || playback.isRecovering,
+                     isPaused: native.isPaused || native.isBuffering || playback.isRecovering || playback.isSwitching,
                      hasNext: playback.upNext != nil, speed: native.speed,
                      duration: max(native.duration - (native.offer?.programmeStart ?? 0), 0))
     }

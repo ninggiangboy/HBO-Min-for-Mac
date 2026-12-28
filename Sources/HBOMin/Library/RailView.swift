@@ -78,8 +78,8 @@ struct RailView: View {
                 episodes = nil
                 return
             }
-            let page = try? await model.catalog.page(CatalogPath.season(picker, option: option))
-            if !Task.isCancelled { episodes = page?.rails.first?.items ?? [] }
+            let items = try? await model.catalog.episodes(of: option, in: picker)
+            if !Task.isCancelled { episodes = items ?? [] }
         }
     }
 

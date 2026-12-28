@@ -31,7 +31,9 @@ public enum CatalogPath {
 
     static func listed(showID: String) -> String { "/my-list/show/\(showID)" }
 
-    public static func season(_ picker: SeasonPicker, option: SeasonPicker.Option) -> String {
-        collection(picker.collectionID, picker.mandatory, option.parameter)
+    /// `page` counts from 1.
+    public static func season(_ picker: SeasonPicker, option: SeasonPicker.Option, page: Int = 1) -> String {
+        collection(picker.collectionID, picker.mandatory, option.parameter,
+                   page > 1 ? "page[items.number]=\(page)" : "")
     }
 }

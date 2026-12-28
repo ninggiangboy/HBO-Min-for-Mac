@@ -5,6 +5,8 @@ struct RootView: View {
     let model: AppModel
     let floatOnTop: Bool
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         ZStack {
             // The web view stays in the window: it serves the catalog while the library covers it.
@@ -19,8 +21,10 @@ struct RootView: View {
                 .disabled(model.isLibraryCovered)
                 .allowsHitTesting(!model.isLibraryCovered)
 
-            if let video = model.playback.native.player {
-                PlayerScreen(playback: model.playback, video: video, close: model.closePlayer)
+            if let video = model.playback.native.player, !model.playback.isMinimized {
+                PlayerScreen(playback: model.playback, video: video, close: model.minimizePlayer,
+                             showDetails: model.showDetails)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom))
             }
         }
     }

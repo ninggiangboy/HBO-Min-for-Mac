@@ -10,6 +10,8 @@ struct Resource {
     func string(_ key: String) -> String? {
         (attributes[key] as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
+    /// How many answers the items of a collection are spread over.
+    var pageCount: Int { (raw["meta"] as? [String: Any])?["itemsTotalPages"] as? Int ?? 1 }
 }
 
 /// The entries of one answer, with the references between them resolved.
@@ -50,6 +52,8 @@ struct ResourceGraph {
             item?.videoID = active.videoID
             if let showID = active.showID { item?.showID = showID }
             item?.videoType = active.videoType
+            item?.seasonNumber = active.seasonNumber
+            item?.episodeNumber = active.episodeNumber
             item?.position = active.position
         }
         if item?.watch == nil {
@@ -80,8 +84,9 @@ struct ResourceGraph {
         let images = related(video, "images")
         let showImages = show.map { related($0, "images") } ?? []
         let edit = related(video, "edit").first
-        let episode: String? = if let season = video.attributes["seasonNumber"] as? Int,
-                                  let number = video.attributes["episodeNumber"] as? Int {
+        let seasonNumber = video.attributes["seasonNumber"] as? Int
+        let episodeNumber = video.attributes["episodeNumber"] as? Int
+        let episode: String? = if let season = seasonNumber, let number = episodeNumber {
             String(localized: "Season \(String(season)), episode \(String(number))")
         } else {
             nil
@@ -121,6 +126,8 @@ struct ResourceGraph {
             // Taken from the reference, so it is known even when the show itself is not sent.
             showID: reference(video, "show"),
             videoType: video.string("videoType")?.lowercased(),
+            seasonNumber: seasonNumber,
+            episodeNumber: episodeNumber,
             position: stopped)
     }
 
@@ -157,7 +164,8 @@ struct ResourceGraph {
         let options = raw.compactMap { option -> SeasonPicker.Option? in
             guard let id = option["id"] as? String, let parameter = option["parameter"] as? String
             else { return nil }
-            return .init(id: id, label: String(localized: "Season \(option["value"] as? String ?? id)"), parameter: parameter)
+            let value = option["value"] as? String ?? id
+            return .init(id: id, label: String(localized: "Season \(value)"), parameter: parameter, number: Int(value))
         }
         guard !options.isEmpty else { return nil }
         let selected = (filter["initiallySelectedOptionIds"] as? [String])?.first

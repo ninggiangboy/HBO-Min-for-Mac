@@ -96,7 +96,7 @@ struct PageView: View {
                 ContentUnavailableView {
                     Label(failure, systemImage: "exclamationmark.triangle")
                 } actions: {
-                    Button("Sign In") { model.site.show() }.buttonStyle(.glassProminent)
+                    Button("Sign In") { model.openSite() }.buttonStyle(.glassProminent)
                     Button("Try Again") { attempt += 1 }.buttonStyle(.glass)
                 }
             } else if page == nil {
@@ -144,7 +144,7 @@ struct PageView: View {
                         secondary: own ? "View on Website" : "Details",
                         saved: own ? model.isSaved(item) : nil,
                         toggleSaved: { Task { if await !model.toggleSaved(item) { listFailed = true } } },
-                        more: { if own { model.site.show(item.route ?? route ?? "/") } else { model.open(item) } },
+                        more: { if own { model.openSite(item.route ?? route ?? "/") } else { model.open(item) } },
                         position: content.showcase.map { rail in
                             (slide % rail.items.count, rail.items.count, { index in withAnimation { slide = index } })
                         })

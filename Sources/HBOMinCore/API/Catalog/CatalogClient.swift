@@ -30,6 +30,33 @@ public struct CatalogClient {
         return page
     }
 
+    /// Every item of one season.
+    public func episodes(of option: SeasonPicker.Option, in picker: SeasonPicker) async throws -> [CatalogItem] {
+        let first = try await page(CatalogPath.season(picker, option: option)).rails.first
+        var items = first?.items ?? []
+        for number in 1..<max(first?.pageCount ?? 1, 1) {
+            // What was read already is worth showing without the rest.
+            guard let more = try? await page(CatalogPath.season(picker, option: option, page: number + 1)) else { break }
+            items += (more.rails.first?.items ?? []).filter { new in !items.contains { $0.id == new.id } }
+        }
+        try Task.checkCancellation()
+        return items
+    }
+
+    /// The season an episode is in, found through the page of its series.
+    public func episodes(around episode: CatalogItem) async throws -> EpisodeList {
+        guard let route = episode.route else { return EpisodeList(items: []) }
+        let rails = try await page(CatalogPath.route(route)).rails
+        if let picker = rails.lazy.compactMap(\.seasons).first,
+           let option = picker.option(numbered: episode.seasonNumber) {
+            return EpisodeList(seasons: picker, season: option.id, items: try await episodes(of: option, in: picker))
+        }
+        // Without a choice of season, the row is known by what is in it.
+        let row = rails.first { $0.items.contains { $0.videoID != nil && $0.videoID == episode.videoID } }
+            ?? rails.first { $0.items.contains { $0.videoType == "episode" } }
+        return EpisodeList(items: row?.items ?? [])
+    }
+
     /// The episode after this one, when there is one.
     public func video(after videoID: String) async -> CatalogItem? {
         guard let reply = try? await get(CatalogPath.nextVideos(after: videoID)), reply.status == 200

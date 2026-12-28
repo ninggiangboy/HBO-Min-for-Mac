@@ -13,6 +13,8 @@ There is no screenshot of the player, because DRM makes captured video come out 
 ## Features
 
 - **Native playback** through AVPlayer and FairPlay, falling back to the web player when a stream cannot be played.
+- **Episode list in the player**: switch to another episode or season without leaving the film, or go straight to the page of the film or series.
+- **Small player**: leaving the film shrinks it into a floating bar that keeps playing while you browse. Click its picture to open it again, or ✕ to stop.
 - **Skip buttons** for intros and recaps, and a countdown to the next episode.
 - **Audio and subtitles** remember your last choice; subtitle size and playback speed are adjustable.
 - **Your own subtitles** from an `.srt` or `.vtt` file, for titles that lack your language, with a delay control to line them up.
@@ -67,14 +69,18 @@ The app remembers the file and the delay for each film or episode; importing ano
 | Space | Play or pause |
 | ← / → | Back or forward 10 seconds |
 | Return | Skip the intro or recap, or play the next episode, when offered |
+| E | Show or hide the episodes: ↑ / ↓ choose one, ← / → change season, Return plays it |
+| I | Details of the film or series |
 | F | Full screen |
-| Esc | Leave full screen, then the player |
+| Esc | Close an open list, then leave full screen, then shrink the film into the small player |
 
 | Anywhere | |
 |---|---|
 | ⌘F | Search |
 | ⇧⌘H / ⇧⌘L | Home / My List |
-| ⌘[ | Back |
+| ⌘[ | Back, or shrink the film |
+| ⇧⌘M | Shrink or open the player |
+| ⌘. | Stop |
 | ⌘R | Reload |
 | ⌘↩ | Play or pause |
 | ⌥⌘← / ⌥⌘→ | Back or forward 10 seconds |

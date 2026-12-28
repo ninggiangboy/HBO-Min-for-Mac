@@ -10,6 +10,9 @@
 "Forward 10 Seconds" = "Tới 10 giây";
 "Picture in Picture" = "Picture in Picture";
 "Playing in Picture in Picture" = "Đang phát trong Picture in Picture";
+"Open Player" = "Mở lớn trình phát";
+"Shrink Player" = "Thu nhỏ trình phát";
+"Stop" = "Dừng phát";
 "Subtitle Size" = "Cỡ phụ đề";
 "Small" = "Nhỏ";
 "Medium" = "Vừa";
@@ -75,6 +78,10 @@
 "Watch progress is not being saved (turn on in the Playback menu)" = "Đang không ghi tiến độ xem (bật trong menu Phát)";
 "Watch Credits" = "Xem chữ cuối";
 "Next Episode" = "Tập tiếp theo";
+"Episodes" = "Danh sách tập";
+"Now Playing" = "Đang phát";
+"The episodes could not be loaded." = "Chưa tải được danh sách tập.";
+"Close" = "Đóng";
 "Next Episode (%lld)" = "Tập tiếp theo (%lld)";
 "Skip to Start" = "Vào phim";
 "Skip Intro" = "Bỏ qua giới thiệu";

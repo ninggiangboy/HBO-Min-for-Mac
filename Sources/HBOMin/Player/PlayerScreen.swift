@@ -7,7 +7,9 @@ import UniformTypeIdentifiers
 struct PlayerScreen: View {
     let playback: PlaybackController
     let video: AVPlayer
+    /// Shrinks the film into the small bar over the library.
     let close: () -> Void
+    let showDetails: () -> Void
 
     @State private var showsChrome = true
     @State private var pointerMoves = 0
@@ -25,7 +27,8 @@ struct PlayerScreen: View {
     private static let wait = 10
     private var native: NativePlayer { playback.native }
     private var next: CatalogItem? {
-        guard native.prompt == .upNext, stayed != playback.nowPlaying?.id else { return nil }
+        // The countdown waits while the viewer is choosing an episode.
+        guard !playback.isMinimized, panel != .episodes, native.prompt == .upNext, stayed != playback.nowPlaying?.id else { return nil }
         return playback.upNext
     }
     /// True while the viewer is using the controls, so they must not disappear.
@@ -41,7 +44,8 @@ struct PlayerScreen: View {
     var body: some View {
         ZStack {
             Color.black
-            PlayerSurface(player: video, pictureInPicture: playback.pictureInPicture, onKey: handle)
+            PlayerSurface(player: video, pictureInPicture: playback.pictureInPicture,
+                          isFront: !playback.isMinimized, onKey: handle)
             if let imported = playback.imported, imported.isShown, !playback.pictureInPicture.isActive {
                 SubtitleOverlay(subtitles: imported, native: native, video: video, size: size,
                                 barHeight: showsChrome ? PlayerBar.height + 8 : nil)
@@ -54,10 +58,10 @@ struct PlayerScreen: View {
                 .contentShape(.rect)
                 .gesture(TapGesture(count: 2).onEnded { NSApp.keyWindow?.toggleFullScreen(nil) })
                 .simultaneousGesture(TapGesture().onEnded {
-                    native.togglePlay()
+                    if panel == .episodes { withAnimation { panel = nil } } else { native.togglePlay() }
                     pointerMoves += 1
                 })
-            if !native.isSettled || native.isBuffering || playback.isRecovering {
+            if playback.isWaiting {
                 ProgressView().controlSize(.large).allowsHitTesting(false)
             }
         }
@@ -67,10 +71,10 @@ struct PlayerScreen: View {
         .overlay(alignment: .topLeading) { if showsChrome { header } }
         .overlay(alignment: .bottom) {
             if showsChrome {
-                PlayerBar(playback: playback, panel: $panel, isScrubbing: $isScrubbing) {
+                PlayerBar(playback: playback, panel: $panel, isScrubbing: $isScrubbing, importSubtitles: {
                     panel = nil
                     isImporting = true
-                }
+                }, showDetails: showDetails)
                     .onHover { isOverBar = $0 }
                     .onDisappear { isOverBar = false }
                     .transition(.opacity)
@@ -78,10 +82,25 @@ struct PlayerScreen: View {
         }
         .overlay(alignment: .bottomTrailing) {
             Group {
-                if let next { upNextButtons(next) } else { promptButton }
+                if let next { upNextButtons(next) } else if panel != .episodes { promptButton }
             }
             .padding(.trailing, 24)
             .padding(.bottom, promptBottom)
+        }
+        .overlay(alignment: .topTrailing) {
+            if panel == .episodes {
+                EpisodePanel(browser: playback.episodes, playing: playback.nowPlaying, choose: choose) {
+                    withAnimation { panel = nil }
+                }
+                .padding(.top, 36)
+                .padding(.trailing, 24)
+                .padding(.bottom, PlayerBar.height + 8)
+                .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        // Not left to the panel, which outlives being closed for as long as it takes to slide away.
+        .onChange(of: panel == .episodes ? playback.nowPlaying?.id : nil) { _, id in
+            if id != nil, let playing = playback.nowPlaying { playback.episodes.open(around: playing) }
         }
         .task(id: next?.id) {
             countdown = Self.wait
@@ -129,13 +148,14 @@ struct PlayerScreen: View {
     private var header: some View {
         HStack(spacing: 12) {
             Button(action: close) {
-                Image(systemName: "chevron.left").font(.title3.weight(.semibold)).frame(width: 24, height: 28)
+                Image(systemName: "chevron.down").font(.title3.weight(.semibold)).frame(width: 24, height: 28)
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .accessibilityLabel("Back to Library")
             .help("Back to Library")
-            if !syncProgress {
+            // The list of episodes needs its room in a small window.
+            if !syncProgress, panel != .episodes {
                 Text("Watch progress is not being saved (turn on in the Playback menu)")
                     .font(.callout)
                     .padding(.horizontal, 14)
@@ -184,7 +204,27 @@ struct PlayerScreen: View {
         }
     }
 
+    private func choose(_ episode: CatalogItem) {
+        withAnimation { panel = nil }
+        playback.switchTo(episode)
+    }
+
+    /// Keys that move around the open list of episodes instead of the film.
+    private func handleInEpisodes(_ key: PlayerKey) -> Bool {
+        let browser = playback.episodes
+        switch key {
+        case .up: browser.moveCursor(by: -1)
+        case .down: browser.moveCursor(by: 1)
+        case .back: browser.moveSeason(by: -1)
+        case .forward: browser.moveSeason(by: 1)
+        case .accept: browser.marked.map(choose)
+        default: return false
+        }
+        return true
+    }
+
     private func handle(_ key: PlayerKey) -> Bool {
+        if panel == .episodes, handleInEpisodes(key) { return true }
         switch key {
         case .playPause: native.togglePlay()
         case .back: native.seek(by: -10)
@@ -197,9 +237,19 @@ struct PlayerScreen: View {
             } else {
                 return false
             }
+        case .up, .down:
+            return false
+        case .episodes:
+            guard playback.isSeries else { return false }
+            withAnimation { panel = panel == .episodes ? nil : .episodes }
+        case .details:
+            guard playback.nowPlaying?.route != nil else { return false }
+            showDetails()
+        case .dismiss:
+            guard panel != nil else { return false }
+            withAnimation { panel = nil }
         case .close:
-            // Escape puts away an open list before it leaves the film.
-            if panel != nil { panel = nil } else { close() }
+            close()
         }
         pointerMoves += 1
         return true

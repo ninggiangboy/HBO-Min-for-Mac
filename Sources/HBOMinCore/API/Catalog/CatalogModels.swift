@@ -20,6 +20,8 @@ public struct CatalogItem: Identifiable, Hashable, Sendable {
     public var videoID: String?
     /// The series or film that video belongs to, and whether it is an episode or a feature.
     public var showID, videoType: String?
+    /// Where an episode is in its series.
+    public var seasonNumber, episodeNumber: Int?
     /// Whether a series or film is in My List. Nil for anything that cannot be.
     public var isSaved: Bool?
     /// Seconds into the programme where the viewer stopped.
@@ -29,10 +31,17 @@ public struct CatalogItem: Identifiable, Hashable, Sendable {
 public struct SeasonPicker: Hashable, Sendable {
     public struct Option: Identifiable, Hashable, Sendable {
         public var id, label, parameter: String
+        public var number: Int?
     }
 
     public var collectionID, mandatory, selected: String
     public var options: [Option]
+
+    /// The season with this number, or the one the service shows first.
+    public func option(numbered number: Int?) -> Option? {
+        number.flatMap { number in options.first { $0.number == number } }
+            ?? options.first { $0.id == selected } ?? options.first
+    }
 
     /// The season `step` places from another, or that one again at either end.
     public func neighbour(of id: String, step: Int) -> String {
@@ -50,6 +59,23 @@ public struct Rail: Identifiable, Hashable, Sendable {
     public var deferred: String?
     /// The service's own showcase row, shown large rather than as cards.
     public var featured = false
+    /// How many answers it takes to read the whole row.
+    public var pageCount = 1
+}
+
+/// The episodes of one season that can be played, for choosing another while one is playing.
+public struct EpisodeList: Equatable, Sendable {
+    /// Nil when the series does not offer a choice of season.
+    public var seasons: SeasonPicker?
+    /// The season the episodes are from, by the id it has in `seasons`.
+    public var season = ""
+    public var items: [CatalogItem]
+
+    /// Items without an edit cannot be played, such as episodes still to come.
+    public init(seasons: SeasonPicker? = nil, season: String = "", items: [CatalogItem]) {
+        (self.seasons, self.season) = (seasons, season)
+        self.items = items.filter { $0.editID != nil }
+    }
 }
 
 public struct CatalogPage: Equatable, Sendable {

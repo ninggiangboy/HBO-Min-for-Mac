@@ -1,9 +1,9 @@
 import AVFoundation
 import SwiftUI
 
-/// The list opened above the control bar. Controls stay on screen while one is open.
+/// The list opened over the film. Controls stay on screen while one is open.
 enum PlayerPanel {
-    case tracks, speed
+    case tracks, speed, episodes
 }
 
 struct TrackPanel: View {

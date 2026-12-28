@@ -9,6 +9,7 @@ struct PlayerBar: View {
     @Binding var panel: PlayerPanel?
     @Binding var isScrubbing: Bool
     let importSubtitles: () -> Void
+    let showDetails: () -> Void
 
     private var native: NativePlayer { playback.native }
 
@@ -46,6 +47,9 @@ struct PlayerBar: View {
 
     private var options: some View {
         HStack(spacing: 2) {
+            if playback.isSeries {
+                button("Episodes", "rectangle.stack") { withAnimation { toggle(.episodes) } }
+            }
             if playback.upNext != nil {
                 button("Next Episode", "forward.end.fill") { playback.playNext() }
             }
@@ -55,6 +59,9 @@ struct PlayerBar: View {
                 }
             button("Playback Speed", "gauge.with.dots.needle.67percent") { toggle(.speed) }
                 .popover(isPresented: shows(.speed), arrowEdge: .top) { SpeedPanel(native: native).preferredColorScheme(.dark) }
+            if playback.nowPlaying?.route != nil {
+                button("Details", "info.circle", action: showDetails)
+            }
             button("Picture in Picture", playback.pictureInPicture.isActive ? "pip.exit" : "pip.enter") {
                 playback.pictureInPicture.toggle()
             }

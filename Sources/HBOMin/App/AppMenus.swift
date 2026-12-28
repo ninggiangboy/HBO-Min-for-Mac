@@ -18,6 +18,14 @@ struct PlaybackMenu: View {
             .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
         Button("Picture in Picture") { model.togglePictureInPicture() }
             .keyboardShortcut("p", modifiers: [.command, .option])
+        Button(model.playback.isMinimized ? "Open Player" : "Shrink Player") {
+            if model.playback.isMinimized { model.expandPlayer() } else { model.minimizePlayer() }
+        }
+        .keyboardShortcut("m", modifiers: [.command, .shift])
+        .disabled(!model.playback.isActive)
+        Button("Stop") { model.closePlayer() }
+            .keyboardShortcut(".", modifiers: .command)
+            .disabled(!model.playback.isActive)
         Picker("Subtitle Size", selection: $native.subtitleSize) {
             Text("Small").tag(80)
             Text("Medium").tag(100)

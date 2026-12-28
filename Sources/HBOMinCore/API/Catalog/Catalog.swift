@@ -58,7 +58,8 @@ public enum Catalog {
                 page.hero = page.hero ?? items.first
             } else if !items.isEmpty || seasons != nil {
                 page.rails.append(Rail(id: collection.id, title: title, items: items, seasons: seasons,
-                                       featured: alias.contains("hero")))
+                                       featured: alias.contains("hero"),
+                                       pageCount: collection.pageCount))
             } else if nested.isEmpty, root["type"] as? String != "collection",
                       let component = collection.attributes["component"] as? [String: Any] {
                 page.rails.append(Rail(id: collection.id, title: title, items: [],
