@@ -9,7 +9,7 @@ final class NativePlayer {
     /// Seconds on the stream's clock, refreshed twice a second.
     private(set) var time = 0.0
     private(set) var offer: PlaybackOffer?
-    /// True once playback is ready and has been moved to where it should start.
+    /// True once playback is ready where it should start, with the viewer's tracks.
     private(set) var isSettled = false
     private(set) var duration = 0.0
     private(set) var bufferedEnd = 0.0
@@ -89,10 +89,12 @@ final class NativePlayer {
         observe(player)
         renewKeys(of: session, by: offer.keysExpire)
         log("loading")
+        // Asked for before anything loads, so a slow network fetches this part rather than the opening.
+        if let start { seek(to: start) }
         if !paused { player.play() }
         let tracks = TrackMemory(item: item, player: player, audioLanguage: offer.audioLanguage)
         self.tracks = tracks
-        watch(item, of: player, tracks: tracks, startingAt: start)
+        watch(item, tracks: tracks)
     }
 
     /// Keeps the clock and the paused and buffering states current.
@@ -126,11 +128,10 @@ final class NativePlayer {
     }
 
     /// Follows the item until it fails or is replaced. Once it is ready, restores the viewer's
-    /// tracks, moves to the start and marks playback as settled.
-    private func watch(_ item: AVPlayerItem, of player: AVPlayer, tracks: TrackMemory, startingAt start: Double?) {
+    /// tracks and marks playback as settled.
+    private func watch(_ item: AVPlayerItem, tracks: TrackMemory) {
         watcher = Task { [weak self] in
             var last = ""
-            var resume = start
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 let line: String
@@ -148,10 +149,6 @@ final class NativePlayer {
                     if self?.trackMenus.isEmpty == true {
                         let menus = await TrackMenu.load(from: item)
                         if !Task.isCancelled { self?.trackMenus = menus }
-                    }
-                    if let seconds = resume {
-                        resume = nil
-                        await player.seek(to: CMTime(seconds: seconds, preferredTimescale: 1000))
                     }
                     if !Task.isCancelled { self?.isSettled = true }
                     let size = item.presentationSize
