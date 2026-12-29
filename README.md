@@ -30,7 +30,7 @@ There is no screenshot of the player, because DRM makes captured video come out 
 
 Requires macOS 27 or later on Apple silicon.
 
-1. Download the `.dmg` from the [latest release](https://github.com/ninggiangboy/hbo-min/releases/latest) and open it.
+1. Download the `.dmg` from the [latest release](https://github.com/ninggiangboy/HBO-Min-for-Mac/releases/latest) and open it.
 2. Drag **HBO Min** onto the **Applications** folder.
 3. Open HBO Min from Applications. The app is not notarized by Apple, so macOS blocks it the first time: close the message, go to **System Settings → Privacy & Security**, and choose **Open Anyway** next to HBO Min. This is needed only once per download.
 4. Choose **Sign In**, and sign in on the HBO Max page.
