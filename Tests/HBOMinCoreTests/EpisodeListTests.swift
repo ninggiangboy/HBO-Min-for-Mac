@@ -126,3 +126,20 @@ private func playing(season: Int?, video: String) -> CatalogItem {
     #expect(picker.option(numbered: 9)?.id == "2")
     #expect(picker.option(numbered: nil)?.id == "2")
 }
+
+@MainActor
+@Test func readsTheNextAnswerOfALongRow() async throws {
+    var long = row(season: 1, episodes: 1...2, component: ["mandatoryParams": "pf[x.id]=1"], pages: 2)
+    long[0]["meta"] = ["itemsTotalPages": 2, "itemsPageSize": 20]
+    let search = CatalogPath.search("a b")
+    let next = CatalogPath.collection("eps", "pf[x.id]=1", "contentFilter%5Bquery%5D=a%20b",
+                                      "page[items.number]=2", "page[items.size]=20")
+    let client = CatalogClient(transport: StubTransport([
+        search: try seriesPage(long),
+        next: try collection(row(season: 1, episodes: 3...4)),
+    ]))
+    let rail = try #require(try await client.page(search).rails.first)
+    #expect(rail.pageCount == 2)
+    #expect(try await client.items(of: rail, page: 2).map(\.videoID) == ["s1e3", "s1e4"])
+    await #expect(throws: CatalogError.failed(500)) { try await client.items(of: rail, page: 3) }
+}

@@ -61,6 +61,18 @@ public struct Rail: Identifiable, Hashable, Sendable {
     public var featured = false
     /// How many answers it takes to read the whole row.
     public var pageCount = 1
+    /// How many items the service puts in one answer.
+    var pageSize: Int?
+    /// Query parts every request for this row needs: the service's own, and the search it is part of.
+    var mandatory = "", filter = ""
+    /// Tells rows of different searches apart, which can share an ID.
+    public var search: String { filter }
+
+    /// Takes over the query parts that an answer about the row alone may leave out.
+    public mutating func inherit(_ other: Rail) {
+        if mandatory.isEmpty { mandatory = other.mandatory }
+        if filter.isEmpty { filter = other.filter }
+    }
 }
 
 /// The episodes of one season that can be played, for choosing another while one is playing.

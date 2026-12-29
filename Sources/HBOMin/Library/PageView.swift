@@ -73,6 +73,8 @@ struct PageView: View {
                                  season: season(of: rail), choosesSeason: choosesSeason(of: rail),
                                  chooseSeason: { seasons[rail.id] = $0 },
                                  report: { shelves[rail.id] = $0 })
+                            // Starts over for another search, whose row can have the same ID.
+                            .id(rail.search)
                             .id(rail.id)
                     }
                 }

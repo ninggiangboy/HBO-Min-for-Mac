@@ -17,9 +17,30 @@ struct RailView: View {
     @Environment(AppModel.self) private var model
     @State private var episodes: [CatalogItem]?
     @State private var loaded: Rail?
+    /// Later answers of a long row, by their number, read as the viewer gets near the end.
+    @State private var pages: [Int: [CatalogItem]] = [:]
+    /// The last answer asked for so far.
+    @State private var wanted = 1
+    /// What `model.libraryVersion` was when `pages` was read.
+    @State private var pagesVersion = 0
+
+    private struct Reading: Equatable { var wanted, version, count: Int }
 
     private var title: String? { loaded?.title ?? rail.title }
-    private var items: [CatalogItem] { episodes ?? loaded?.items ?? rail.items }
+    /// The row as it was last read, with everything needed to ask for more of it.
+    private var source: Rail {
+        guard var source = loaded else { return rail }
+        if source.id == rail.id { source.inherit(rail) }
+        return source
+    }
+    private var items: [CatalogItem] {
+        if let episodes { return episodes }
+        let first = loaded?.items ?? rail.items
+        guard !pages.isEmpty else { return first }
+        var seen = Set<String>()
+        // The service may repeat an item when the row changed between two answers.
+        return (first + pages.sorted { $0.key < $1.key }.flatMap(\.value)).filter { seen.insert($0.id).inserted }
+    }
     private var isEmpty: Bool { rail.deferred != nil && loaded?.items.isEmpty == true }
     private var isLoading: Bool { items.isEmpty && rail.deferred != nil && loaded == nil }
 
@@ -74,20 +95,60 @@ struct RailView: View {
         .task(id: "\(season) \(model.libraryVersion)") {
             guard let picker = rail.seasons, let option = picker.options.first(where: { $0.id == season })
             else { return }
-            if season == picker.selected && !rail.items.isEmpty {
+            // The page itself holds only the start of a long season.
+            let isOnPage = season == picker.selected && !rail.items.isEmpty
+            if isOnPage && rail.pageCount <= 1 {
                 episodes = nil
                 return
             }
             let items = try? await model.catalog.episodes(of: option, in: picker)
-            if !Task.isCancelled { episodes = items ?? [] }
+            if !Task.isCancelled { episodes = items ?? (isOnPage ? nil : []) }
         }
+        .task(id: Reading(wanted: wanted, version: model.libraryVersion, count: source.pageCount)) { await readPages() }
+    }
+
+    /// Asks for one more answer once a card near the end is on show.
+    private func readOn(from index: Int) {
+        // Seasons are read whole instead.
+        guard rail.seasons == nil, index >= items.count - 8, wanted < source.pageCount,
+              pages.count == wanted - 1 else { return }
+        wanted += 1
+    }
+
+    /// Reads the answers that are missing, or all of them again after the library has changed.
+    private func readPages() async {
+        guard wanted > 1, rail.seasons == nil else { return }
+        let source = source
+        let version = model.libraryVersion
+        let isStale = version != pagesVersion && !pages.isEmpty
+        var read = isStale ? [:] : pages
+        let last = min(wanted, source.pageCount)
+        for number in stride(from: 2, through: last, by: 1) where read[number] == nil {
+            let more = try? await model.catalog.items(of: source, page: number)
+            guard !Task.isCancelled else { return }
+            // Cards already on show stay when they cannot be read again.
+            guard let more else {
+                if isStale { read = pages }
+                break
+            }
+            read[number] = more
+        }
+        let (before, hasMore) = (items.count, read.count > pages.count)
+        (pages, pagesVersion) = (read, version)
+        // After a failure, the next card to come into view asks again.
+        wanted = pages.count + 1
+        // An answer with nothing new brings no card into view that would ask for the rest.
+        if hasMore, items.count == before, wanted < source.pageCount { wanted += 1 }
     }
 
     private var cards: some View {
         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-            Button { model.open(item) } label: { Card(item: item, selected: index == selected) }
-                .buttonStyle(.plain)
-                .id(item.id)
+            Button { model.open(item) } label: {
+                Card(item: item, selected: index == selected)
+            }
+            .buttonStyle(.plain)
+            .id(item.id)
+            .onAppear { readOn(from: index) }
         }
     }
 }

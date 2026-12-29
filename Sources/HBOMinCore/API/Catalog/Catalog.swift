@@ -54,17 +54,19 @@ public enum Catalog {
             let seasons = graph.seasons(collection)
             // Carousel rows carry an internal label rather than a heading for viewers.
             let title = alias.contains("hero") ? nil : collection.string("title")
+            let component = collection.attributes["component"] as? [String: Any]
+            let mandatory = component?["mandatoryParams"] as? String ?? ""
             if alias.hasSuffix("-hero") {
                 page.hero = page.hero ?? items.first
             } else if !items.isEmpty || seasons != nil {
                 page.rails.append(Rail(id: collection.id, title: title, items: items, seasons: seasons,
                                        featured: alias.contains("hero"),
-                                       pageCount: collection.pageCount))
-            } else if nested.isEmpty, root["type"] as? String != "collection",
-                      let component = collection.attributes["component"] as? [String: Any] {
+                                       pageCount: collection.pageCount, pageSize: collection.pageSize,
+                                       mandatory: mandatory))
+            } else if nested.isEmpty, root["type"] as? String != "collection", component != nil {
                 page.rails.append(Rail(id: collection.id, title: title, items: [],
-                                       deferred: CatalogPath.collection(
-                                           collection.id, component["mandatoryParams"] as? String ?? "")))
+                                       deferred: CatalogPath.collection(collection.id, mandatory),
+                                       mandatory: mandatory))
             }
             nested.forEach(visit)
         }

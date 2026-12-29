@@ -12,6 +12,8 @@ struct Resource {
     }
     /// How many answers the items of a collection are spread over.
     var pageCount: Int { (raw["meta"] as? [String: Any])?["itemsTotalPages"] as? Int ?? 1 }
+    /// How many of them one answer holds.
+    var pageSize: Int? { (raw["meta"] as? [String: Any])?["itemsPageSize"] as? Int }
 }
 
 /// The entries of one answer, with the references between them resolved.

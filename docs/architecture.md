@@ -47,6 +47,10 @@ Opening the site goes through `AppModel.openSite`, which stops the film first: t
 `PlaybackController` requests a new stream and resumes from the same position, up to three times (`PlaybackRecovery`), before switching to the web player.
 A stream that never managed to play switches to the web player immediately. The FairPlay key lasts about 6 hours (measured on 2026-12-28); the app requests a renewal 5 minutes before it expires.
 
+## Long rows
+
+One answer holds only the start of a long row. `RailView` asks for the next (`CatalogClient.items`) when a card near the end comes into view, and reads the same number again after the library changes. Seasons are read whole.
+
 ## Subtitles from a file
 
 `SubtitleOverlay` draws them over the picture, because AVPlayer only draws subtitles that are part of the stream. Picture in Picture shows the player's layer alone, so they do not appear there.

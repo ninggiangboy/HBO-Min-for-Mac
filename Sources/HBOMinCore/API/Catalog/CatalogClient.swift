@@ -25,9 +25,16 @@ public struct CatalogClient {
 
     public func page(_ path: String) async throws -> CatalogPage {
         let reply = try await get(path)
-        guard reply.status == 200, let page = Catalog.page(from: reply.body)
+        guard reply.status == 200, var page = Catalog.page(from: reply.body)
         else { throw CatalogError.failed(reply.status) }
+        let filter = CatalogPath.filter(in: path)
+        for index in page.rails.indices { page.rails[index].filter = filter }
         return page
+    }
+
+    /// The items of a later answer of a row, where the first is number 1.
+    public func items(of rail: Rail, page number: Int) async throws -> [CatalogItem] {
+        try await page(CatalogPath.page(number, of: rail)).rails.first?.items ?? []
     }
 
     /// Every item of one season.

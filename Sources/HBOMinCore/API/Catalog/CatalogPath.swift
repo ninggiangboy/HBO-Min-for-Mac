@@ -31,6 +31,18 @@ public enum CatalogPath {
 
     static func listed(showID: String) -> String { "/my-list/show/\(showID)" }
 
+    /// A later answer of a row that takes several. The size keeps it in step with the first one,
+    /// which may have been asked for with a size of its own.
+    static func page(_ number: Int, of rail: Rail) -> String {
+        collection(rail.id, rail.mandatory, rail.filter, "page[items.number]=\(number)",
+                   rail.pageSize.map { "page[items.size]=\($0)" } ?? "")
+    }
+
+    /// The search a request is limited to, or nothing.
+    static func filter(in path: String) -> String {
+        path.split(separator: "&").first { $0.hasPrefix("contentFilter") }.map(String.init) ?? ""
+    }
+
     /// `page` counts from 1.
     public static func season(_ picker: SeasonPicker, option: SeasonPicker.Option, page: Int = 1) -> String {
         collection(picker.collectionID, picker.mandatory, option.parameter,
