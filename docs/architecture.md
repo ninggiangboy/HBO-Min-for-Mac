@@ -22,6 +22,7 @@ The macOS app is two targets in one Swift package:
 | `HBOMin/Support` | Setting keys and their defaults (`Preference`), logs, accent color, light or dark look (`Appearance`), interface language (`AppLanguage`) |
 | `Resources/AppIcon.icon` | Icon Composer icon, compiled by `actool` during packaging |
 | `Resources/*.lproj` | Interface translations, copied into the app by `scripts/build-app.sh` |
+| `site` | The landing page: plain HTML, CSS and JavaScript with no build step. `.github/workflows/pages.yml` publishes it to GitHub Pages when a push to `main` changes it |
 | `scripts` | `build-app.sh` builds and signs the app, `make-dmg.sh` packs it into a disk image, `draw-dmg-background.swift` draws the picture behind the icons in its window |
 
 ## Rules

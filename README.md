@@ -2,6 +2,8 @@
 
 A native macOS client for HBO Max: browse the library and watch in a SwiftUI app instead of a browser tab. You need your own HBO Max subscription.
 
+[See what it does](https://ninggiangboy.github.io/HBO-Min-for-Mac/), or [download the latest version](https://github.com/ninggiangboy/HBO-Min-for-Mac/releases/latest).
+
 ![Home screen with a featured film and a shelf of picks](docs/images/home.jpg)
 
 | Series and episodes | Search |
