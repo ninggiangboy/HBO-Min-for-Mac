@@ -18,6 +18,7 @@ struct LibraryView: View {
                 entry(.movies)
                 entry(.series)
                 entry(.hbo)
+                entry(.categories)
                 Section("Library") { entry(.saved) }
                 Section("Genres", isExpanded: $showsGenres) {
                     ForEach(LibrarySection.genres, id: \.self, content: entry)
@@ -54,7 +55,7 @@ struct LibraryView: View {
                 Group {
                     if let route = model.section.route {
                         PageView(path: CatalogPath.route(route), heading: model.section.title,
-                                 isFront: model.path.isEmpty)
+                                 grid: model.section == .categories, isFront: model.path.isEmpty)
                             // Each entry starts as a new page rather than showing the last one while loading.
                             .id(model.section)
                     } else {
@@ -66,7 +67,8 @@ struct LibraryView: View {
                 .modifier(MiniPlayerRoom(playback: model.playback, start: $pagesStart))
                 .navigationDestination(for: String.self) { route in
                     PageView(path: CatalogPath.route(route), route: route,
-                             isFront: model.path.last == route, back: { _ = model.path.popLast() })
+                             heading: LibrarySection.leading(to: route)?.title,
+                             grid: route == LibrarySection.categories.route, isFront: model.path.last == route, back: { _ = model.path.popLast() })
                         .toolbar(removing: .title)
                         .modifier(MiniPlayerRoom(playback: model.playback, start: $pagesStart))
                 }

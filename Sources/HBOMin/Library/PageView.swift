@@ -21,6 +21,10 @@ struct PageView: View {
     @State private var shelves: [String: [CatalogItem]] = [:]
     /// The season chosen in each row that offers several, where it is not the first one shown.
     @State private var seasons: [String: String] = [:]
+    /// The tab chosen, where it is not the first one.
+    @State private var tab: String?
+    /// How each list of everything is sorted, where it is not by title.
+    @State private var orders: [String: ShelfOrder] = [:]
     @State private var listFailed = false
     @State private var size = CGSize.zero
     /// The chosen card is only marked once the keyboard has been used.
@@ -31,17 +35,34 @@ struct PageView: View {
 
     /// True when the featured title is what the page is about, not one a menu page picked out.
     private var isTitlePage: Bool { page?.hero != nil && route != nil }
-    private var content: PageContent { PageContent(page: page, isTitlePage: isTitlePage, grid: grid) }
+    private var content: PageContent { PageContent(page: page, isTitlePage: isTitlePage, grid: grid, tab: tab) }
     private var takesKeys: Bool { isFront && !model.isLibraryCovered && page != nil }
 
-    private var columns: Int {
-        max(1, Int((size.width - 2 * Shelf.margin + Shelf.spacing) / (Card.posterWidth + Shelf.spacing)))
+    private func isGrid(_ rail: Rail) -> Bool { grid || rail.isAlphabetical }
+
+    /// How many cards fit beside each other in a grid of cards like these.
+    private func columns(for items: [CatalogItem]) -> Int {
+        let width = items.first.map(Card.width) ?? Card.posterWidth
+        return max(1, Int((size.width - 2 * Shelf.margin + Shelf.spacing) / (width + Shelf.spacing)))
     }
 
     private func map(of content: PageContent) -> ShelfMap {
-        ShelfMap(hasFeatured: content.featured(slide: slide) != nil, railIDs: content.rails.map(\.id),
-                 withSeasons: Set(content.rails.filter { $0.seasons != nil }.map(\.id)),
-                 cardCounts: shelves.mapValues(\.count), columns: grid ? columns : nil)
+        let grids = Set(content.rails.filter(isGrid).map(\.id))
+        return ShelfMap(hasFeatured: content.featured(slide: slide) != nil, hasTabs: !content.tabs.isEmpty,
+                        railIDs: content.rails.map(\.id),
+                        withSeasons: Set(content.rails.filter { $0.seasons != nil }.map(\.id)),
+                        withOrder: Set(content.rails.filter(\.isAlphabetical).map(\.id)),
+                        cardCounts: shelves.mapValues(\.count),
+                        columns: shelves.filter { grids.contains($0.key) }.mapValues(columns))
+    }
+
+    /// What to scroll to for a line. A grid is taller than the window, so its parts have names of their own.
+    private func anchor(of line: ShelfMap.Line) -> String {
+        guard let railID = line.railID else { return line.control == .tabs ? "tabs" : "hero" }
+        if line.control == .order { return RailView.headerID(railID) }
+        guard let cards = shelves[railID], cards.indices.contains(line.offset), line.control == nil,
+              page?.rails.first(where: { $0.id == railID }).map(isGrid) == true else { return railID }
+        return RailView.cardID(cards[line.offset], in: railID)
     }
 
     private func selection(in rail: Rail) -> Int? {
@@ -53,6 +74,12 @@ struct PageView: View {
 
     private func choosesSeason(of rail: Rail) -> Bool {
         usingKeys && map(of: content).target(at: cursor) == .seasons(railID: rail.id)
+    }
+
+    private func order(of rail: Rail) -> ShelfOrder { orders[rail.id] ?? .title }
+
+    private func choosesOrder(of rail: Rail) -> Bool {
+        usingKeys && map(of: content).target(at: cursor) == .order(railID: rail.id)
     }
 
     var body: some View {
@@ -68,10 +95,13 @@ struct PageView: View {
                     if let heading, page != nil, featured == nil {
                         Text(heading).font(.largeTitle.bold()).padding(.horizontal, Shelf.margin)
                     }
+                    if !content.tabs.isEmpty { tabPicker(content).id("tabs") }
                     ForEach(content.rails) { rail in
-                        RailView(rail: rail, grid: grid, selected: selection(in: rail),
+                        RailView(rail: rail, grid: isGrid(rail), selected: selection(in: rail),
                                  season: season(of: rail), choosesSeason: choosesSeason(of: rail),
                                  chooseSeason: { seasons[rail.id] = $0 },
+                                 order: order(of: rail), choosesOrder: choosesOrder(of: rail),
+                                 chooseOrder: { orders[rail.id] = $0 },
                                  report: { shelves[rail.id] = $0 })
                             // Starts over for another search, whose row can have the same ID.
                             .id(rail.search)
@@ -116,7 +146,10 @@ struct PageView: View {
                 failure = error.localizedDescription
             }
         }
-        .onChange(of: path) { (cursor, shelves, seasons, slide) = (ShelfCursor(), [:], [:], 0) }
+        .onChange(of: path) {
+            (cursor, shelves, seasons, slide) = (ShelfCursor(), [:], [:], 0)
+            (tab, orders) = (nil, [:])
+        }
         .alert("My List could not be changed. Try again.", isPresented: $listFailed) {}
         // The showcase turns by itself until the keyboard takes over.
         .task(id: "\(content.showcase?.id ?? "") \(usingKeys) \(takesKeys)") {
@@ -126,6 +159,19 @@ struct PageView: View {
                 if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.6)) { slide += 1 } }
             }
         }
+    }
+
+    private func tabPicker(_ content: PageContent) -> some View {
+        Picker("Show", selection: Binding(get: { content.tab ?? "" }, set: { tab = $0 })) {
+            ForEach(content.tabs) { Text(name(of: $0)).tag($0.id) }
+        }
+        .modifier(ShelfPicker(selected: usingKeys && map(of: content).target(at: cursor) == .tabs))
+        .padding(.horizontal, Shelf.margin)
+    }
+
+    /// The service names tabs in English. The one with all of a genre is called after its order there.
+    private func name(of tab: CatalogPage.Tab) -> String {
+        tab.title == "A-Z" ? String(localized: "All") : Bundle.main.localizedString(forKey: tab.title, value: nil, table: nil)
     }
 
     /// A showcase title can be played at once only when the service says what that would play.
@@ -169,7 +215,7 @@ struct PageView: View {
             switch map.target(at: cursor) {
             case .featured: content.featured(slide: slide).map(start)
             case .card(let railID, let index): (shelves[railID]?[index]).map(model.open)
-            case .seasons, nil: break
+            case .tabs, .seasons, .order, nil: break
             }
             return .handled
         }
@@ -189,10 +235,22 @@ struct PageView: View {
             seasons[railID] = picker.neighbour(of: season(of: rail), step: direction == .left ? -1 : 1)
             return .handled
         }
+        if direction == .left || direction == .right {
+            let step = direction == .left ? -1 : 1
+            switch map.target(at: cursor) {
+            case .tabs:
+                tab = content.neighbour(step: step)
+                return .handled
+            case .order(let railID):
+                orders[railID] = (orders[railID] ?? .title).neighbour(step: step)
+                return .handled
+            default: break
+            }
+        }
         let row = cursor.row
         cursor.move(direction, counts: map.counts)
         if cursor.row != row {
-            withAnimation { scroll.scrollTo(map.lines[cursor.row].railID ?? "hero", anchor: .center) }
+            withAnimation { scroll.scrollTo(anchor(of: map.lines[cursor.row]), anchor: .center) }
         }
         return .handled
     }

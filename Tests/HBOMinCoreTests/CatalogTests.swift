@@ -147,3 +147,47 @@ func asksForAnImageWidthTheServerAccepts(pixels: Int, width: String) throws {
     let unknown = try response(resource("user", "u", ["selectedProfileId": "gone"]), [])
     #expect(Catalog.profile(user: unknown, profiles: profiles) == nil)
 }
+
+@Test func readsTabsAndListsOfEverything() throws {
+    func list(_ id: String, _ alias: String) -> [String: Any] {
+        resource("collection", id, ["alias": alias, "title": "A-Z", "component": ["customAttributes": ["grid": true]]],
+                 ["items": [("collectionItem", "a")]])
+    }
+    let tab: [String: Any] = ["id": "tab"]
+    let data = try response(
+        resource("collection", "tabs", ["component": ["id": "tab-group"]],
+                 ["items": [("collectionItem", "t"), ("collectionItem", "u")]]), [
+            resource("collectionItem", "t", [:], ["collection": [("collection", "t1")]]),
+            resource("collectionItem", "u", [:], ["collection": [("collection", "t2")]]),
+            resource("collection", "t1", ["title": "A-Z", "component": tab], ["items": [("collectionItem", "l1")]]),
+            resource("collection", "t2", ["title": "Movies", "component": tab], ["items": [("collectionItem", "l2")]]),
+            resource("collectionItem", "l1", [:], ["collection": [("collection", "all")]]),
+            resource("collectionItem", "l2", [:], ["collection": [("collection", "picks")]]),
+            list("all", "genre-drama-page-a-z-rail"), list("picks", "for-you-grid"),
+            resource("collectionItem", "a", [:], ["show": [("show", "m")]]),
+            resource("show", "m", ["name": "Film", "showType": "MOVIE", "premiereDate": "2008-08-14T00:01:00Z",
+                                   "firstAvailableDate": "2026-04-22T17:00:00Z"]),
+        ])
+    let page = try #require(Catalog.page(from: data))
+    #expect(page.tabs == [.init(id: "t1", title: "A-Z"), .init(id: "t2", title: "Movies")])
+    #expect(page.rails.map(\.tab) == ["t1", "t2"])
+    #expect(page.rails.map(\.isAlphabetical) == [true, false])
+    let film = try #require(page.rails.first?.items.first)
+    #expect(film.released == Date(timeIntervalSince1970: 1_218_672_060))
+    #expect(film.added == Date(timeIntervalSince1970: 1_776_877_200))
+}
+
+@Test(arguments: [("hub-page-a-z-rail", "&pf%5Bx.id%5D=1"), ("hub-page-rail-for-you", "&pf%5Bwpo.page%5D=p&pf%5Bx.id%5D=1")])
+func asksForTheWholeListRatherThanPicksFromIt(alias: String, query: String) throws {
+    var root = resource("route", "r0")
+    root["relationships"] = ["target": ["data": ["type": "page", "id": "p"]]]
+    let component: [String: Any] = ["mandatoryParams": "pf[wpo.page]=p&pf[x.id]=1", "customAttributes": ["grid": true]]
+    let data = try response(root, [
+        resource("page", "p", [:], ["items": [("pageItem", "i")]]),
+        resource("pageItem", "i", [:], ["collection": [("collection", "list")]]),
+        resource("collection", "list", ["alias": alias, "component": component]),
+    ])
+    let rail = try #require(Catalog.page(from: data)?.rails.first)
+    #expect(rail.deferred == CatalogPath.collection("list") + query)
+    #expect(CatalogPath.page(2, of: rail).contains(query + "&page"))
+}

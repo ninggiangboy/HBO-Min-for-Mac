@@ -148,6 +148,7 @@ private struct NavigationMenu: View {
         section(.movies)
         section(.series)
         section(.hbo)
+        section(.categories)
         Button("My List") { model.go(to: .saved) }
             .keyboardShortcut("l", modifiers: [.command, .shift])
         Menu("Genres") {

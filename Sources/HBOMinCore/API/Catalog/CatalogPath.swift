@@ -29,6 +29,9 @@ public enum CatalogPath {
             + "&include=default&decorators=viewingHistory&page%5Bsize%5D=1"
     }
 
+    /// The service never puts more items than this in one answer, whatever it is asked for.
+    static let largestPage = 30
+
     static func listed(showID: String) -> String { "/my-list/show/\(showID)" }
 
     /// A later answer of a row that takes several. The size keeps it in step with the first one,

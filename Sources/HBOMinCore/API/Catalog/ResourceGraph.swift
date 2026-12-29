@@ -10,6 +10,7 @@ struct Resource {
     func string(_ key: String) -> String? {
         (attributes[key] as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
+    func date(_ key: String) -> Date? { string(key).flatMap { try? Date($0, strategy: .iso8601) } }
     /// How many answers the items of a collection are spread over.
     var pageCount: Int { (raw["meta"] as? [String: Any])?["itemsTotalPages"] as? Int ?? 1 }
     /// How many of them one answer holds.
@@ -77,7 +78,9 @@ struct ResourceGraph {
             landscape: image(images, ["default", "cover-artwork-horizontal", "default-wide"]),
             route: related(show, "routes").first?.string("url"),
             showID: show.id,
-            isSaved: show.attributes["isFavorite"] as? Bool)
+            isSaved: show.attributes["isFavorite"] as? Bool,
+            released: show.date("premiereDate"),
+            added: show.date("firstAvailableDate"))
     }
 
     func videoItem(_ video: Resource) -> CatalogItem? {

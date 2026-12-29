@@ -41,7 +41,7 @@ public enum Catalog {
         }
 
         var seen: Set<String> = []
-        func visit(_ collection: Resource) {
+        func visit(_ collection: Resource, tab: String?) {
             guard seen.insert(collection.id).inserted else { return }
             var items: [CatalogItem] = []
             var nested: [Resource] = []
@@ -56,22 +56,34 @@ public enum Catalog {
             // Carousel rows carry an internal label rather than a heading for viewers.
             let title = alias.contains("hero") ? nil : collection.string("title")
             let component = collection.attributes["component"] as? [String: Any]
-            let mandatory = component?["mandatoryParams"] as? String ?? ""
+            let isGrid = (component?["customAttributes"] as? [String: Any])?["grid"] as? Bool == true
+            // Only the alias tells: the heading of such a row can be missing.
+            let isAlphabetical = isGrid && alias.contains("a-z")
+            var mandatory = component?["mandatoryParams"] as? String ?? ""
+            if isAlphabetical {
+                // With this part, the service answers with a few picks for the viewer instead of the list.
+                mandatory = mandatory.split(separator: "&").filter { !$0.hasPrefix("pf[wpo.") }.joined(separator: "&")
+            }
+            var tab = tab
+            if component?["id"] as? String == "tab", let title {
+                page.tabs.append(.init(id: collection.id, title: title))
+                tab = collection.id
+            }
             if alias.hasSuffix("-hero") {
                 page.hero = page.hero ?? items.first
             } else if !items.isEmpty || seasons != nil {
                 page.rails.append(Rail(id: collection.id, title: title, items: items, seasons: seasons,
-                                       featured: alias.contains("hero"),
+                                       featured: alias.contains("hero"), isAlphabetical: isAlphabetical, tab: tab,
                                        pageCount: collection.pageCount, pageSize: collection.pageSize,
                                        mandatory: mandatory))
             } else if nested.isEmpty, root["type"] as? String != "collection", component != nil {
                 page.rails.append(Rail(id: collection.id, title: title, items: [],
                                        deferred: CatalogPath.collection(collection.id, mandatory),
-                                       mandatory: mandatory))
+                                       isAlphabetical: isAlphabetical, tab: tab, mandatory: mandatory))
             }
-            nested.forEach(visit)
+            nested.forEach { visit($0, tab: tab) }
         }
-        collections.forEach(visit)
+        collections.forEach { visit($0, tab: nil) }
         return page
     }
 }

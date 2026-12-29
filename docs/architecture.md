@@ -14,7 +14,7 @@ The macOS app is two targets in one Swift package:
 | `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress, `WatchHistory` keeps it on this Mac |
 | `HBOMinCore/Site` | Controls the website: scripts for the web player |
 | `HBOMinCore/Subtitles` | Subtitles from a file: reading .srt and .vtt (`SubtitleFile`), what to show when, and keeping them per title (`SubtitleStore`) |
-| `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position, which audio or subtitle track to choose (`TrackChoice`) |
+| `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, sorting, subtitle position, which audio or subtitle track to choose (`TrackChoice`) |
 | `HBOMin/App` | Entry point, menus, the Settings window, and `AppModel`, which connects the parts |
 | `HBOMin/Site` | The signed-in web view and `PageTransport`, the real implementation of `ServiceTransport` |
 | `HBOMin/Playback` | `PlaybackController` decides what to play; `NativePlayer` plays one stream, `EpisodeBrowser` holds the episodes to switch to, `SystemControls` handles media keys and Control Center, `PictureInPicture` handles the floating window |
@@ -57,6 +57,11 @@ Places are kept by profile and edit. `applied(to:)` puts them on an item for sho
 
 One answer holds only the start of a long row. `RailView` asks for the next (`CatalogClient.items`) when a card near the end comes into view, and reads the same number again after the library changes. Seasons are read whole.
 
+## Lists of everything
+
+Genre pages, Movies, Series and HBO are made of tabs, each with a list of all its titles. `Catalog` marks those lists (`Rail.isAlphabetical`) and notes the tab of each row; `PageContent` then keeps the rows of one tab. Pages without such a list, like My List or the page of a title, are shown whole.
+The service sorts these lists by title only and ignores any other order (tried on 2026-12-29). For the others, `CatalogClient.everything` reads the whole list, 30 titles per answer at most, and `ShelfOrder` sorts it. Titles still to come are listed too, and go last.
+
 ## Subtitles from a file
 
 `SubtitleOverlay` draws them over the picture, because AVPlayer only draws subtitles that are part of the stream. Picture in Picture shows the player's layer alone, so they do not appear there.
@@ -68,6 +73,7 @@ With `Preference.dualSubtitles` on, that track stays on instead. `SubtitleLift.p
 
 | Change | Where |
 |---|---|
+| Add a way to sort lists | `Interface/ShelfOrder.swift`, and its name in `Library/RailView.swift` |
 | Add or edit a sidebar item | `Library/LibrarySection.swift`, and add it to the list in `LibraryView` if it is not a genre |
 | The service changes catalog addresses | `API/Catalog/CatalogPath.swift` |
 | The service changes the catalog JSON format | `API/Catalog/ResourceGraph.swift` (single items), `API/Catalog/Catalog.swift` (whole pages) |

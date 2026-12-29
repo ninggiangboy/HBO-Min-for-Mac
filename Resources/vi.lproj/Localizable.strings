@@ -27,6 +27,7 @@
 "Home" = "Trang chủ";
 "Movies" = "Phim";
 "Series" = "Series";
+"Categories" = "Danh mục";
 "Library" = "Thư viện";
 "My List" = "Danh sách của tôi";
 "Genres" = "Thể loại";
@@ -38,6 +39,9 @@
 "Horror" = "Kinh dị";
 "Kids & Family" = "Gia đình & Trẻ em";
 "Adult Animation" = "Hoạt hình người lớn";
+"Documentaries" = "Phim tài liệu";
+"Science & Nature" = "Khoa học & Thiên nhiên";
+"Audio Description" = "Thuyết minh hình ảnh";
 "Profile" = "Hồ sơ";
 "Switch Profile" = "Đổi hồ sơ";
 "Open Website" = "Mở trang web";
@@ -47,6 +51,16 @@
 "Type a title, then press the down arrow to choose." = "Gõ tên để tìm, rồi nhấn mũi tên xuống để chọn.";
 "Movie or series title" = "Tên phim hoặc series";
 "Clear" = "Xoá";
+"Show" = "Hiện";
+"All" = "Tất cả";
+"Featured" = "Nổi bật";
+"Asian" = "Châu Á";
+"Paranormal" = "Siêu nhiên";
+"Sort By" = "Sắp xếp theo";
+"A–Z" = "A–Z";
+"Newest Releases" = "Mới phát hành";
+"Recently Added" = "Mới thêm";
+"The list could not be sorted. Try again." = "Chưa sắp xếp được danh sách. Hãy thử lại.";
 "Season" = "Mùa";
 "Season %@" = "Mùa %@";
 "Season %@, episode %@" = "Mùa %@, tập %@";

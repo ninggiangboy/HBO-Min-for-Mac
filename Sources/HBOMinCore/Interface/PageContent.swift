@@ -2,14 +2,25 @@
 public struct PageContent: Equatable, Sendable {
     /// The row shown large, one title at a time, when the page is not about a single title.
     public let showcase: Rail?
+    /// The parts of the page to choose from, or none when it is shown whole.
+    public let tabs: [CatalogPage.Tab]
+    /// The tab on show.
+    public let tab: String?
     /// The rows of cards under it.
     public let rails: [Rail]
     private let hero: CatalogItem?
 
     /// `isTitlePage` tells a page about its featured title from a menu page that only picked one out.
-    public init(page: CatalogPage?, isTitlePage: Bool, grid: Bool) {
+    /// `tab` is the one the viewer chose, if any.
+    public init(page: CatalogPage?, isTitlePage: Bool, grid: Bool, tab: String? = nil) {
         hero = page?.hero
-        let all = page?.rails ?? []
+        var all = page?.rails ?? []
+        // Tabs are for pages that list everything. Others are short enough to show whole.
+        let tabs = all.contains(where: \.isAlphabetical) ? page?.tabs ?? [] : []
+        self.tabs = tabs.count > 1 ? tabs : []
+        let shown = (self.tabs.first { $0.id == tab } ?? self.tabs.first)?.id
+        self.tab = shown
+        if let shown { all.removeAll { $0.tab != nil && $0.tab != shown } }
         guard !grid, !isTitlePage, var first = all.first, first.featured, !first.items.isEmpty else {
             (showcase, rails) = (nil, all)
             return
@@ -19,6 +30,12 @@ public struct PageContent: Equatable, Sendable {
             first.items.append(hero)
         }
         (showcase, rails) = (first, Array(all.dropFirst()))
+    }
+
+    /// The tab `step` places from the one on show, or that one again at either end.
+    public func neighbour(step: Int) -> String? {
+        guard let index = tabs.firstIndex(where: { $0.id == tab }) else { return nil }
+        return tabs[min(max(index + step, 0), tabs.count - 1)].id
     }
 
     /// The title shown large after the showcase has moved on `slide` times.

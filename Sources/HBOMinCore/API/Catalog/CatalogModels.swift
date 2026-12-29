@@ -26,6 +26,8 @@ public struct CatalogItem: Identifiable, Hashable, Sendable {
     public var isSaved: Bool?
     /// Seconds into the programme where the viewer stopped.
     public var position: Double?
+    /// When a series or film first came out, and when the service got it.
+    public var released, added: Date?
 }
 
 public struct SeasonPicker: Hashable, Sendable {
@@ -59,6 +61,10 @@ public struct Rail: Identifiable, Hashable, Sendable {
     public var deferred: String?
     /// The service's own showcase row, shown large rather than as cards.
     public var featured = false
+    /// True for a list of everything there is, which the service sends in the order of the titles.
+    public var isAlphabetical = false
+    /// The tab of the page the row is under, if any.
+    public var tab: String?
     /// How many answers it takes to read the whole row.
     public var pageCount = 1
     /// How many items the service puts in one answer.
@@ -96,7 +102,13 @@ public struct EpisodeList: Equatable, Sendable {
 }
 
 public struct CatalogPage: Equatable, Sendable {
+    /// A part of the page that the site shows on its own, such as only the films of a genre.
+    public struct Tab: Identifiable, Equatable, Sendable {
+        public var id, title: String
+    }
+
     public var title: String?
     public var hero: CatalogItem?
+    public var tabs: [Tab] = []
     public var rails: [Rail]
 }

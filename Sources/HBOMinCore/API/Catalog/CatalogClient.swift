@@ -37,6 +37,25 @@ public struct CatalogClient {
         try await page(CatalogPath.page(number, of: rail)).rails.first?.items ?? []
     }
 
+    /// Every item of a long row, a few answers at a time.
+    public func everything(in rail: Rail) async throws -> [CatalogItem] {
+        var rail = rail
+        rail.pageSize = CatalogPath.largestPage
+        let first = try await page(CatalogPath.page(1, of: rail)).rails.first
+        var answers = [1: first?.items ?? []]
+        let count = first?.pageCount ?? 1
+        for start in stride(from: 2, through: count, by: 4) {
+            try await withThrowingTaskGroup(of: (Int, [CatalogItem]).self) { [rail] group in
+                for number in start...min(start + 3, count) {
+                    group.addTask { (number, try await items(of: rail, page: number)) }
+                }
+                for try await (number, items) in group { answers[number] = items }
+            }
+        }
+        var seen = Set<String>()
+        return answers.sorted { $0.key < $1.key }.flatMap(\.value).filter { seen.insert($0.id).inserted }
+    }
+
     /// Every item of one season.
     public func episodes(of option: SeasonPicker.Option, in picker: SeasonPicker) async throws -> [CatalogItem] {
         let first = try await page(CatalogPath.season(picker, option: option)).rails.first

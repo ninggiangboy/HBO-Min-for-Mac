@@ -21,7 +21,8 @@ There is no screenshot of the player, because DRM makes captured video come out 
 - **Two subtitles at once**: those from your file above the title's own, for learning a language.
 - **Carries on where you stopped**, kept on your Mac and on your account.
 - **Picture in Picture**, media keys and Control Center.
-- **Browsing** by section and genre, search, seasons and episodes, and editing My List.
+- **Browsing** by section, search, seasons and episodes, and editing My List.
+- **Every genre**, in the sidebar and on the Categories page. Show only films or only series, and sort by title, newest release or recently added. Movies, Series and HBO can be narrowed to one genre.
 - **Full keyboard control**, in the library and in the player.
 - **Settings** (⌘,) for language, light or dark look, playing the next episode, skipping intros and recaps by themselves, how far a skip goes, speed and subtitles.
 - **English and Vietnamese** interface, chosen in Settings → General.
@@ -99,7 +100,7 @@ The app remembers the file and the delay for each film or episode; importing ano
 | ⌥⌘P | Picture in Picture |
 | ⌥⌘T | Keep on top |
 
-In the library, use the arrow keys to move, Return to open and Esc to go back.
+In the library, use the arrow keys to move, Return to open and Esc to go back. On a season, filter or sort menu, ← / → change the choice.
 
 ## Build
 

@@ -100,3 +100,25 @@ func keepsTheReportIntervalWithinReason(body: String, interval: Double?) {
     #expect(await client.setSaved(false, showID: "s1"))
     #expect(await client.setSaved(false, showID: "s1") == false)
 }
+
+@MainActor
+@Test func readsAWholeRowInItsOwnOrder() async throws {
+    func answer(_ ids: [String]) -> ServiceReply {
+        let refs = ids.map { #"{"type":"collectionItem","id":"\#($0)"}"# }.joined(separator: ",")
+        let shows = ids.map {
+            #"{"type":"collectionItem","id":"\#($0)","relationships":{"show":{"data":{"type":"show","id":"\#($0)"}}}},"#
+                + #"{"type":"show","id":"\#($0)","attributes":{"name":"\#($0)"}}"#
+        }.joined(separator: ",")
+        return reply(200, #"{"data":{"type":"collection","id":"c","meta":{"itemsTotalPages":3},"#
+            + #""relationships":{"items":{"data":[\#(refs)]}}},"included":[\#(shows)]}"#)
+    }
+    var rail = Rail(id: "c", items: [])
+    rail.pageSize = 30
+    let paths = (1...3).map { CatalogPath.page($0, of: rail) }
+    let transport = StubTransport([paths[0]: [answer(["a", "b"]), answer(["a"])], paths[1]: [answer(["b", "c"]), reply(500)],
+                                   paths[2]: [answer(["d"]), answer(["d"])]])
+    let row = Rail(id: "c", items: [])
+    #expect(try await client(transport).everything(in: row).map(\.title) == ["a", "b", "c", "d"])
+    // Part of a list would look complete once sorted.
+    await #expect(throws: CatalogError.failed(500)) { try await client(transport).everything(in: row) }
+}
