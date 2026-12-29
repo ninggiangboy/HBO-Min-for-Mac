@@ -4,11 +4,10 @@ import WebKit
 /// The site itself, with a way back to the library under it.
 struct SiteView: View {
     let site: SiteSession
-    let floatOnTop: Bool
     let close: () -> Void
 
     var body: some View {
-        WebViewHost(webView: site.webView, floatOnTop: floatOnTop)
+        WebViewHost(webView: site.webView)
             // A strip of its own, so it never covers the site's buttons.
             .safeAreaInset(edge: .bottom, spacing: 0) { bar }
     }
@@ -36,14 +35,8 @@ struct SiteView: View {
 
 private struct WebViewHost: NSViewRepresentable {
     let webView: WKWebView
-    let floatOnTop: Bool
 
     func makeNSView(context: Context) -> WKWebView { webView }
 
-    func updateNSView(_ view: WKWebView, context: Context) {
-        // The window is attached after the first update.
-        Task { @MainActor in
-            view.window?.level = floatOnTop ? .floating : .normal
-        }
-    }
+    func updateNSView(_ view: WKWebView, context: Context) {}
 }

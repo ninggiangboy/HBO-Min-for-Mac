@@ -90,9 +90,8 @@ struct SpeedPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            ForEach([0.5, 0.75, 1, 1.25, 1.5], id: \.self) { speed in
-                PanelRow(name: speed == 1 ? String(localized: "Normal") : "\(speed.formatted())×",
-                         isChosen: native.speed == speed) { native.speed = speed }
+            ForEach(NativePlayer.speeds, id: \.self) { speed in
+                PanelRow(name: NativePlayer.name(ofSpeed: speed), isChosen: native.speed == speed) { native.speed = speed }
             }
         }
         .padding(12)

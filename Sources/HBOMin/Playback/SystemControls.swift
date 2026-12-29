@@ -8,6 +8,7 @@ final class SystemControls {
         var title = "", subtitle = ""
         var isPaused = false, hasNext = false
         var speed = 1.0, duration = 0.0
+        var skip = 10
     }
 
     private var targets: [(MPRemoteCommand, Any)] = []
@@ -17,13 +18,11 @@ final class SystemControls {
         stop()
         let native = playback.native
         let commands = MPRemoteCommandCenter.shared()
-        commands.skipBackwardCommand.preferredIntervals = [10]
-        commands.skipForwardCommand.preferredIntervals = [10]
         on(commands.togglePlayPauseCommand) { _ in native.togglePlay() }
         on(commands.playCommand) { _ in if native.isPaused { native.togglePlay() } }
         on(commands.pauseCommand) { _ in if !native.isPaused { native.togglePlay() } }
-        on(commands.skipBackwardCommand) { _ in native.seek(by: -10) }
-        on(commands.skipForwardCommand) { _ in native.seek(by: 10) }
+        on(commands.skipBackwardCommand) { _ in native.seek(by: -Double(SkipStep.seconds)) }
+        on(commands.skipForwardCommand) { _ in native.seek(by: Double(SkipStep.seconds)) }
         on(commands.nextTrackCommand) { _ in playback.playNext() }
         on(commands.changePlaybackPositionCommand) { position in
             if let position { native.seek(to: position + (native.offer?.programmeStart ?? 0)) }
@@ -67,11 +66,14 @@ final class SystemControls {
         return State(title: playback.nowPlaying?.title ?? "", subtitle: playback.nowPlaying?.subtitle ?? "",
                      isPaused: native.isPaused || native.isBuffering || playback.isRecovering || playback.isSwitching,
                      hasNext: playback.upNext != nil, speed: native.speed,
-                     duration: max(native.duration - (native.offer?.programmeStart ?? 0), 0))
+                     duration: max(native.duration - (native.offer?.programmeStart ?? 0), 0), skip: SkipStep.seconds)
     }
 
     private static func show(_ state: State, elapsed: Double) {
-        MPRemoteCommandCenter.shared().nextTrackCommand.isEnabled = state.hasNext
+        let commands = MPRemoteCommandCenter.shared()
+        commands.nextTrackCommand.isEnabled = state.hasNext
+        commands.skipBackwardCommand.preferredIntervals = [NSNumber(value: state.skip)]
+        commands.skipForwardCommand.preferredIntervals = [NSNumber(value: state.skip)]
         let center = MPNowPlayingInfoCenter.default()
         center.nowPlayingInfo = [
             MPMediaItemPropertyTitle: state.title,

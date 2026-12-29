@@ -15,11 +15,11 @@ The macOS app is two targets in one Swift package:
 | `HBOMinCore/Site` | Controls the website: scripts for the web player |
 | `HBOMinCore/Subtitles` | Subtitles from a file: reading .srt and .vtt (`SubtitleFile`), what to show when, and keeping them per title (`SubtitleStore`) |
 | `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position, which audio or subtitle track to choose (`TrackChoice`) |
-| `HBOMin/App` | Entry point, menus, and `AppModel`, which connects the parts |
+| `HBOMin/App` | Entry point, menus, the Settings window, and `AppModel`, which connects the parts |
 | `HBOMin/Site` | The signed-in web view and `PageTransport`, the real implementation of `ServiceTransport` |
 | `HBOMin/Playback` | `PlaybackController` decides what to play; `NativePlayer` plays one stream, `EpisodeBrowser` holds the episodes to switch to, `SystemControls` handles media keys and Control Center, `PictureInPicture` handles the floating window |
 | `HBOMin/Player`, `HBOMin/Library` | The watching interface and the browsing interface |
-| `HBOMin/Support` | Setting keys (`Preference`), logs, accent color, interface language (`AppLanguage`) |
+| `HBOMin/Support` | Setting keys and their defaults (`Preference`), logs, accent color, light or dark look (`Appearance`), interface language (`AppLanguage`) |
 | `Resources/AppIcon.icon` | Icon Composer icon, compiled by `actool` during packaging |
 | `Resources/*.lproj` | Interface translations, copied into the app by `scripts/build-app.sh` |
 | `scripts` | `build-app.sh` builds and signs the app, `make-dmg.sh` packs it into a disk image, `draw-dmg-background.swift` draws the picture behind the icons in its window |
@@ -80,7 +80,7 @@ With `Preference.dualSubtitles` on, that track stays on instead. `SubtitleLift.p
 | Add a menu command or keyboard shortcut | `App/AppMenus.swift` |
 | Add or edit interface text | The English string where it is used, then its translation in `Resources/vi.lproj` |
 | Add a language | A `Resources/<code>.lproj` folder, then add it to `AppLanguage` |
-| Add a setting | A key in `Preference`, then `@AppStorage` or `UserDefaults` |
+| Add a setting | A key in `Preference`, and its default in `registerDefaults` unless it starts off; then `@AppStorage` or `UserDefaults`, and a control in `App/SettingsView.swift` |
 
 ## Testing
 

@@ -11,6 +11,8 @@ struct PlayerBar: View {
     let importSubtitles: () -> Void
     let showDetails: () -> Void
 
+    @AppStorage(Preference.skipSeconds) private var skipSeconds = 10
+
     private var native: NativePlayer { playback.native }
 
     var body: some View {
@@ -79,12 +81,13 @@ struct PlayerBar: View {
         let start = native.offer?.programmeStart ?? 0
         let length = max(native.duration - start, 0)
         let elapsed = max(native.time - start, 0)
+        let step = SkipStep.valid(skipSeconds)
         return HStack(spacing: 14) {
             HStack(spacing: 2) {
-                button("Back 10 Seconds", "gobackward.10") { native.seek(by: -10) }
+                button("Back \(step) Seconds", "gobackward.\(step)") { native.seek(by: -Double(step)) }
                 button(native.isPaused ? "Play" : "Pause", native.isPaused ? "play.fill" : "pause.fill",
                        font: .title) { native.togglePlay() }
-                button("Forward 10 Seconds", "goforward.10") { native.seek(by: 10) }
+                button("Forward \(step) Seconds", "goforward.\(step)") { native.seek(by: Double(step)) }
             }
             Text(Timecode.string(elapsed)).accessibilityLabel("Time Watched")
             Scrubber(elapsed: elapsed, buffered: max(native.bufferedEnd - start, 0),

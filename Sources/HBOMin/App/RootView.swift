@@ -3,14 +3,15 @@ import SwiftUI
 /// The window: the site, the library over it, and the film over both.
 struct RootView: View {
     let model: AppModel
-    let floatOnTop: Bool
 
+    @AppStorage(Preference.floatOnTop) private var floatOnTop = false
+    @AppStorage(Preference.appearance) private var appearance = Appearance.system
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
             // The web view stays in the window: it serves the catalog while the library covers it.
-            SiteView(site: model.site, floatOnTop: floatOnTop, close: model.returnToLibrary)
+            SiteView(site: model.site, close: model.returnToLibrary)
                 .opacity(model.site.isShowing ? 1 : 0)
                 .allowsHitTesting(model.site.isShowing)
 
@@ -27,5 +28,7 @@ struct RootView: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
             }
         }
+        .background(WindowLevel(floats: floatOnTop))
+        .onChange(of: appearance, initial: true) { appearance.apply() }
     }
 }

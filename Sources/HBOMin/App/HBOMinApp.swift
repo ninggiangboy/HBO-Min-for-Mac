@@ -3,7 +3,6 @@ import SwiftUI
 @main
 struct HBOMinApp: App {
     @State private var model: AppModel
-    @AppStorage(Preference.floatOnTop) private var floatOnTop = false
     @NSApplicationDelegateAdaptor private var quitting: QuitDelegate
 
     init() {
@@ -16,15 +15,13 @@ struct HBOMinApp: App {
 
     var body: some Scene {
         Window("HBO Min", id: "main") {
-            RootView(model: model, floatOnTop: floatOnTop)
+            RootView(model: model)
                 .environment(model)
                 .frame(minWidth: 800, minHeight: 500)
         }
         .defaultSize(width: 1280, height: 800)
-        .commands {
-            CommandGroup(after: .appSettings) { LanguageMenu() }
-            CommandMenu("Playback") { PlaybackMenu(model: model) }
-            CommandMenu("Go") { NavigationMenu(model: model) }
-        }
+        .commands { AppCommands(model: model) }
+
+        Settings { SettingsView(model: model) }
     }
 }

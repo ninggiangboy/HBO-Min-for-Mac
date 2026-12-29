@@ -56,6 +56,9 @@ final class AppModel {
         }
     }
 
+    /// True when there is something to leave: the film, the site or an opened page.
+    var canGoBack: Bool { isLibraryCovered || !path.isEmpty }
+
     func goBack() {
         if playback.isActive, !playback.isMinimized {
             minimizePlayer()

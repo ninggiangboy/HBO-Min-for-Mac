@@ -37,6 +37,8 @@ final class PlaybackController {
     }
     /// Some titles do not let their own subtitles be turned off.
     var canTurnOffSubtitles: Bool { native.subtitleMenu?.allowsNone != false }
+    /// True while the viewer is choosing a file of subtitles.
+    var isImportingSubtitles = false
     /// What was on when the viewer last turned subtitles off with a key, to put the same back.
     private var turnedOff: (imported: Bool, track: AVMediaSelectionOption?)?
     /// True while the film plays in the small bar, with the library in view.
@@ -174,6 +176,7 @@ final class PlaybackController {
         pictureInPicture.end()
         episodes.reset()
         (isMinimized, opensFull) = (false, false)
+        isImportingSubtitles = false
         (nowPlaying, upNext, isRecovering, isSwitching, imported) = (nil, nil, false, false, nil)
         return last
     }

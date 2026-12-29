@@ -17,3 +17,16 @@ extension PlaybackOffer {
         return credits.map { time >= $0 } == true ? .upNext : nil
     }
 }
+
+/// Skips intros and recaps without being asked, each once, so going back to one shows it.
+public struct AutoSkip: Equatable, Sendable {
+    private var skipped: Set<Double> = []
+
+    public init() {}
+
+    /// Where to jump to now, or nil to carry on.
+    public mutating func target(for prompt: PlayerPrompt?) -> Double? {
+        guard case .skip(_, let end) = prompt, skipped.insert(end).inserted else { return nil }
+        return end
+    }
+}

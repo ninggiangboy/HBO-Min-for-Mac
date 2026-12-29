@@ -23,7 +23,8 @@ There is no screenshot of the player, because DRM makes captured video come out 
 - **Picture in Picture**, media keys and Control Center.
 - **Browsing** by section and genre, search, seasons and episodes, and editing My List.
 - **Full keyboard control**, in the library and in the player.
-- **English and Vietnamese** interface, chosen in the HBO Min menu → Language.
+- **Settings** (⌘,) for language, light or dark look, playing the next episode, skipping intros and recaps by themselves, how far a skip goes, speed and subtitles.
+- **English and Vietnamese** interface, chosen in Settings → General.
 
 ## Install
 
@@ -42,7 +43,7 @@ If you prefer the terminal, this does the same as step 3:
 xattr -dr com.apple.quarantine "/Applications/HBO Min.app"
 ```
 
-Where you stopped is saved to your account, so other devices and the Continue Watching row know about it. To keep it on this Mac only, turn off Playback → Save Watch Progress to Account.
+Where you stopped is saved to your account, so other devices and the Continue Watching row know about it. To keep it on this Mac only, turn off Settings → Playback → Save Watch Progress to Account.
 
 ### Update
 
@@ -71,7 +72,7 @@ The app remembers the file and the delay for each film or episode; importing ano
 | In the player | |
 |---|---|
 | Space | Play or pause |
-| ← / → | Back or forward 10 seconds |
+| ← / → | Back or forward 10 seconds, or as set in Settings |
 | ↑ / ↓ | Volume |
 | M | Mute |
 | C | Turn subtitles off, or back on |
@@ -84,6 +85,7 @@ The app remembers the file and the delay for each film or episode; importing ano
 
 | Anywhere | |
 |---|---|
+| ⌘, | Settings |
 | ⌘F | Search |
 | ⇧⌘H / ⇧⌘L | Home / My List |
 | ⌘[ | Back, or shrink the film |
@@ -91,7 +93,9 @@ The app remembers the file and the delay for each film or episode; importing ano
 | ⌘. | Stop |
 | ⌘R | Reload |
 | ⌘↩ | Play or pause |
-| ⌥⌘← / ⌥⌘→ | Back or forward 10 seconds |
+| ⇧⌘N | Next episode |
+| ⌥⌘← / ⌥⌘→ | Back or forward 10 seconds, or as set in Settings |
+| ⌥⌘↑ / ⌥⌘↓ | Volume |
 | ⌥⌘P | Picture in Picture |
 | ⌥⌘T | Keep on top |
 

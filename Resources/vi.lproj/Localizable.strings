@@ -1,13 +1,9 @@
 /* App */
 "Language" = "Ngôn ngữ";
-"Same as System" = "Theo hệ thống";
-"The language changes the next time you open HBO Min." = "Ngôn ngữ sẽ đổi trong lần mở HBO Min tiếp theo.";
 
 /* Playback menu */
 "Playback" = "Phát";
 "Play / Pause" = "Phát / dừng";
-"Back 10 Seconds" = "Lùi 10 giây";
-"Forward 10 Seconds" = "Tới 10 giây";
 "Picture in Picture" = "Picture in Picture";
 "Playing in Picture in Picture" = "Đang phát trong Picture in Picture";
 "Open Player" = "Mở lớn trình phát";
@@ -73,7 +69,6 @@
 
 /* Player */
 "Back to Library" = "Về thư viện";
-"Watch progress is saved on this Mac only (change in the Playback menu)" = "Tiến độ xem chỉ lưu trên máy này (đổi trong menu Phát)";
 "Watch Credits" = "Xem chữ cuối";
 "Next Episode" = "Tập tiếp theo";
 "Episodes" = "Danh sách tập";
@@ -107,3 +102,33 @@
 "Timeline" = "Thanh tua";
 "Time Watched" = "Thời gian đã xem";
 "Time Remaining" = "Thời gian còn lại";
+"Watch progress is saved on this Mac only (change in Settings)" = "Tiến độ xem chỉ lưu trên máy này (đổi trong Cài đặt)";
+"Back %lld Seconds" = "Lùi %lld giây";
+"Forward %lld Seconds" = "Tới %lld giây";
+"Volume Up" = "Tăng âm lượng";
+"Volume Down" = "Giảm âm lượng";
+
+/* Settings */
+"General" = "Chung";
+"Shortcuts" = "Phím tắt";
+"Same as System" = "Theo hệ thống";
+"The language changes the next time you open HBO Min." = "Ngôn ngữ sẽ đổi trong lần mở HBO Min tiếp theo.";
+"Appearance" = "Giao diện";
+"Light" = "Sáng";
+"Dark" = "Tối";
+"Play Next Episode Automatically" = "Tự phát tập tiếp theo";
+"Skip Intros and Recaps Automatically" = "Tự bỏ qua giới thiệu và tóm tắt";
+"Go back to an intro or recap to watch it." = "Tua lại để xem đoạn giới thiệu hoặc tóm tắt đã bỏ qua.";
+"Back and Forward By" = "Mỗi lần lùi hoặc tới";
+"%lld seconds" = "%lld giây";
+"Default Speed" = "Tốc độ mặc định";
+"When this is off, where you stopped is remembered on this Mac only." = "Khi tắt, chỗ đang xem chỉ được nhớ trên máy này.";
+"Show Imported Subtitles with Title's Own" = "Hiện phụ đề từ file cùng phụ đề của phim";
+"Keyboard Shortcuts" = "Phím tắt";
+"While a Film Is Open" = "Khi đang mở phim";
+"The menus show the shortcuts that work anywhere." = "Các phím dùng được ở mọi nơi nằm trong thanh menu.";
+"Space" = "Dấu cách";
+"Back or Forward %lld Seconds" = "Lùi hoặc tới %lld giây";
+"Subtitles On or Off" = "Bật hoặc tắt phụ đề";
+"Skip Intro or Play Next Episode" = "Bỏ qua giới thiệu hoặc phát tập tiếp theo";
+"Close or Shrink Player" = "Đóng hoặc thu nhỏ trình phát";

@@ -27,7 +27,7 @@ final class NativePlayer {
             player?.volume = Float(volume)
         }
     }
-    var speed = 1.0 {
+    var speed = UserDefaults.standard.double(forKey: Preference.defaultSpeed) {
         didSet {
             player?.defaultRate = Float(speed)
             if player?.rate != 0 { player?.rate = Float(speed) }
@@ -64,8 +64,15 @@ final class NativePlayer {
     private var statusObserver: NSKeyValueObservation?
     private var breakObserver: (any NSObjectProtocol)?
     private var renewal: Task<Void, Never>?
+    private var autoSkip = AutoSkip()
     /// True once the stream stopped short, which leaves the item looking ready.
     private var brokeOff = false
+
+    static let speeds = [0.5, 0.75, 1, 1.25, 1.5]
+
+    static func name(ofSpeed speed: Double) -> String {
+        speed == 1 ? String(localized: "Normal") : "\(speed.formatted())×"
+    }
 
     var isPlaying: Bool { player?.timeControlStatus == .playing }
     var isAtEnd: Bool { duration > 0 && time >= duration - 1 }
@@ -94,6 +101,7 @@ final class NativePlayer {
         player.volume = Float(volume)
         player.defaultRate = Float(speed)
         (self.player, keySession, licence) = (player, session, delegate)
+        autoSkip = AutoSkip()
         self.offer = offer
         // Start the clock where playback will start, so no prompt flashes for the bumpers.
         let start = position.map { $0 + offer.programmeStart }
@@ -236,6 +244,8 @@ final class NativePlayer {
         bufferedEnd = item.loadedTimeRanges.map { $0.timeRangeValue.end.seconds }.max() ?? 0
         let size = item.presentationSize
         if size.width > 0, size.height > 0 { pictureRatio = size.width / size.height }
+        if isSettled, isPlaying, UserDefaults.standard.bool(forKey: Preference.autoSkip),
+           let end = autoSkip.target(for: prompt) { seek(to: end) }
     }
 
     private func readStatus() {

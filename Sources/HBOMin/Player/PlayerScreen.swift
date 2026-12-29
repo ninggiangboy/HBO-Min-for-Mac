@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// The film over the whole window, with controls that get out of its way and keyboard control.
 struct PlayerScreen: View {
-    let playback: PlaybackController
+    @Bindable var playback: PlaybackController
     let video: AVPlayer
     /// Shrinks the film into the small bar over the library.
     let close: () -> Void
@@ -18,10 +18,10 @@ struct PlayerScreen: View {
     @State private var panel: PlayerPanel?
     @State private var size = CGSize.zero
     @State private var countdown = Self.wait
-    @State private var isImporting = false
     @State private var importFailed = false
     /// The item whose credits the viewer chose to watch.
     @State private var stayed: String?
+    @AppStorage(Preference.autoplayNext) private var autoplayNext = true
     @AppStorage(Preference.syncProgress) private var syncProgress = true
 
     private static let wait = 10
@@ -81,7 +81,7 @@ struct PlayerScreen: View {
             if showsChrome {
                 PlayerBar(playback: playback, panel: $panel, isScrubbing: $isScrubbing, importSubtitles: {
                     panel = nil
-                    isImporting = true
+                    playback.isImportingSubtitles = true
                 }, showDetails: showDetails)
                     .onHover { isOverBar = $0 }
                     .onDisappear { isOverBar = false }
@@ -111,9 +111,9 @@ struct PlayerScreen: View {
         .onChange(of: panel == .episodes ? playback.nowPlaying?.id : nil) { _, id in
             if id != nil, let playing = playback.nowPlaying { playback.episodes.open(around: playing) }
         }
-        .task(id: next?.id) {
+        .task(id: autoplayNext ? next?.id : nil) {
             countdown = Self.wait
-            guard next != nil else { return }
+            guard autoplayNext, next != nil else { return }
             while countdown > 0 {
                 try? await Task.sleep(for: .seconds(1))
                 guard !Task.isCancelled else { return }
@@ -122,12 +122,12 @@ struct PlayerScreen: View {
             }
             playback.playNext()
         }
-        .fileImporter(isPresented: $isImporting,
+        .fileImporter(isPresented: $playback.isImportingSubtitles,
                       allowedContentTypes: SubtitleFile.extensions.compactMap { UTType(filenameExtension: $0) }) { result in
             if case .success(let file) = result { importFailed = !playback.importSubtitles(from: file) }
         }
         // The file was meant for the film that was playing when the dialog opened.
-        .onChange(of: playback.nowPlaying?.id) { isImporting = false }
+        .onChange(of: playback.nowPlaying?.id) { playback.isImportingSubtitles = false }
         .alert("No subtitles could be read from this file.", isPresented: $importFailed) {} message: {
             Text("Choose an .srt or .vtt file.")
         }
@@ -165,7 +165,7 @@ struct PlayerScreen: View {
             .help("Back to Library")
             // The list of episodes needs its room in a small window.
             if !syncProgress, panel != .episodes {
-                Text("Watch progress is saved on this Mac only (change in the Playback menu)")
+                Text("Watch progress is saved on this Mac only (change in Settings)")
                     .font(.callout)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -197,8 +197,10 @@ struct PlayerScreen: View {
             HStack(spacing: 8) {
                 Button("Watch Credits") { stayed = playback.nowPlaying?.id }
                     .buttonStyle(PromptStyle())
-                Button("Next Episode (\(countdown))", systemImage: "play.fill") { playback.playNext() }
-                    .buttonStyle(PromptStyle(filled: 1 - Double(countdown) / Double(Self.wait)))
+                Button(autoplayNext ? "Next Episode (\(countdown))" : "Next Episode", systemImage: "play.fill") {
+                    playback.playNext()
+                }
+                .buttonStyle(PromptStyle(filled: autoplayNext ? 1 - Double(countdown) / Double(Self.wait) : 0))
             }
         }
         .foregroundStyle(.white)
@@ -236,8 +238,8 @@ struct PlayerScreen: View {
         if panel == .episodes, handleInEpisodes(key) { return true }
         switch key {
         case .playPause: native.togglePlay()
-        case .back: native.seek(by: -10)
-        case .forward: native.seek(by: 10)
+        case .back: native.seek(by: -Double(SkipStep.seconds))
+        case .forward: native.seek(by: Double(SkipStep.seconds))
         case .accept:
             if next != nil {
                 playback.playNext()

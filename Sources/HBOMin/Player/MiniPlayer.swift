@@ -15,6 +15,8 @@ struct MiniPlayer: View {
     let close: () -> Void
 
     @State private var isScrubbing = false
+    @AppStorage(Preference.autoplayNext) private var autoplayNext = true
+    @AppStorage(Preference.skipSeconds) private var skipSeconds = 10
 
     private var native: NativePlayer { playback.native }
 
@@ -36,7 +38,7 @@ struct MiniPlayer: View {
         .padding(.bottom, 16)
         // There is no countdown here, so the next episode waits for the very end.
         .onChange(of: native.isAtEnd) { _, atEnd in
-            if atEnd, playback.isMinimized { playback.playNext() }
+            if atEnd, autoplayNext, playback.isMinimized { playback.playNext() }
         }
     }
 
@@ -83,15 +85,16 @@ struct MiniPlayer: View {
     }
 
     private var controls: some View {
-        HStack(spacing: 2) {
-            button("Back 10 Seconds", "gobackward.10") { native.seek(by: -10) }
+        let step = SkipStep.valid(skipSeconds)
+        return HStack(spacing: 2) {
+            button("Back \(step) Seconds", "gobackward.\(step)") { native.seek(by: -Double(step)) }
             if playback.isWaiting {
                 ProgressView().controlSize(.small).frame(width: 34, height: 34)
             } else {
                 button(native.isPaused ? "Play" : "Pause", native.isPaused ? "play.fill" : "pause.fill",
                        font: .title) { native.togglePlay() }
             }
-            button("Forward 10 Seconds", "goforward.10") { native.seek(by: 10) }
+            button("Forward \(step) Seconds", "goforward.\(step)") { native.seek(by: Double(step)) }
             if playback.upNext != nil {
                 button("Next Episode", "forward.end.fill") { playback.playNext() }
             }
