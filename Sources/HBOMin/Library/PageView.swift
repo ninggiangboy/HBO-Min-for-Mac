@@ -163,15 +163,10 @@ struct PageView: View {
 
     private func tabPicker(_ content: PageContent) -> some View {
         Picker("Show", selection: Binding(get: { content.tab ?? "" }, set: { tab = $0 })) {
-            ForEach(content.tabs) { Text(name(of: $0)).tag($0.id) }
+            ForEach(content.tabs) { Text($0.localizedName).tag($0.id) }
         }
         .modifier(ShelfPicker(selected: usingKeys && map(of: content).target(at: cursor) == .tabs))
         .padding(.horizontal, Shelf.margin)
-    }
-
-    /// The service names tabs in English. The one with all of a genre is called after its order there.
-    private func name(of tab: CatalogPage.Tab) -> String {
-        tab.title == "A-Z" ? String(localized: "All") : Bundle.main.localizedString(forKey: tab.title, value: nil, table: nil)
     }
 
     /// A showcase title can be played at once only when the service says what that would play.
@@ -253,5 +248,12 @@ struct PageView: View {
             withAnimation { scroll.scrollTo(anchor(of: map.lines[cursor.row]), anchor: .center) }
         }
         return .handled
+    }
+}
+
+extension CatalogPage.Tab {
+    /// The service names tabs in English. The one with all of a genre is called after its order there.
+    var localizedName: String {
+        title == "A-Z" ? String(localized: "All") : Bundle.main.localizedString(forKey: title, value: nil, table: nil)
     }
 }

@@ -146,3 +146,15 @@
 "Subtitles On or Off" = "Bật hoặc tắt phụ đề";
 "Skip Intro or Play Next Episode" = "Bỏ qua giới thiệu hoặc phát tập tiếp theo";
 "Close or Shrink Player" = "Đóng hoặc thu nhỏ trình phát";
+
+/* TV mode */
+"TV Mode" = "Chế độ TV";
+"Leave TV Mode" = "Thoát chế độ TV";
+"Settings" = "Cài đặt";
+"Select" = "Chọn";
+"Change" = "Đổi";
+"On" = "Bật";
+"Interface Size" = "Cỡ giao diện";
+"Movie" = "Phim";
+"Resume" = "Xem tiếp";
+"Delete" = "Xoá";

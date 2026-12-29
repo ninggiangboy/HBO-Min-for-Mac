@@ -26,6 +26,8 @@ private struct ViewMenu: View {
             .keyboardShortcut("r", modifiers: .command)
         Toggle("Keep on Top", isOn: $floatOnTop)
             .keyboardShortcut("t", modifiers: [.command, .option])
+        Toggle("TV Mode", isOn: Binding(get: { model.tv != nil }, set: model.setTVMode))
+            .keyboardShortcut("t", modifiers: [.command, .shift])
         Divider()
     }
 }
@@ -62,7 +64,7 @@ private struct PlaybackMenu: View {
         Divider()
         Group {
             Menu("Audio") { AudioMenu(playback: playback) }
-            Menu("Subtitles") { SubtitleMenu(playback: playback) }
+            Menu("Subtitles") { SubtitleMenu(playback: playback, isTV: model.tv != nil) }
             Menu("Playback Speed") {
                 ForEach(NativePlayer.speeds, id: \.self) { speed in
                     Toggle(NativePlayer.name(ofSpeed: speed),
@@ -79,7 +81,7 @@ private struct PlaybackMenu: View {
             if playback.isMinimized { model.expandPlayer() } else { model.minimizePlayer() }
         }
         .keyboardShortcut("m", modifiers: [.command, .shift])
-        .disabled(!playback.isActive)
+        .disabled(!playback.isActive || model.tv != nil)
     }
 
     /// The site's player does not tell whether it is playing.
@@ -113,6 +115,7 @@ private struct AudioMenu: View {
 /// The same choices as the list in the player.
 private struct SubtitleMenu: View {
     let playback: PlaybackController
+    let isTV: Bool
 
     var body: some View {
         if playback.canTurnOffSubtitles {
@@ -128,7 +131,7 @@ private struct SubtitleMenu: View {
         Divider()
         // The dialog belongs to the open player.
         Button("Import Subtitles…") { playback.isImportingSubtitles = true }
-            .disabled(playback.isMinimized)
+            .disabled(playback.isMinimized || isTV)
     }
 }
 

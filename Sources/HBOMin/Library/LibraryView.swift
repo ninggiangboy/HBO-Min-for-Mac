@@ -6,7 +6,6 @@ struct LibraryView: View {
     @Bindable var model: AppModel
 
     @AppStorage(Preference.showsGenres) private var showsGenres = true
-    @State private var profileName: String?
     /// Where the pages begin, beside the sidebar.
     @State private var pagesStart = 0.0
 
@@ -25,19 +24,14 @@ struct LibraryView: View {
                 }
             }
             // Read again after the site has been open, where the profile can be changed.
-            .task(id: model.libraryVersion) {
-                if let profile = await model.catalog.profile() {
-                    profileName = profile.name
-                    model.playback.use(profile: profile)
-                }
-            }
+            .task(id: model.libraryVersion) { await model.readProfile() }
             .safeAreaBar(edge: .bottom) {
                 Menu {
                     Button("Switch Profile", systemImage: "person.2") { model.openSite("/profile-picker") }
                     Button("Open Website", systemImage: "safari") { model.openSite() }
                 } label: {
                     Label {
-                        Text(profileName ?? String(localized: "Profile")).font(.body.weight(.medium)).lineLimit(1)
+                        Text(model.profileName ?? String(localized: "Profile")).font(.body.weight(.medium)).lineLimit(1)
                     } icon: {
                         Image(systemName: "person.crop.circle.fill").font(.title).foregroundStyle(.secondary)
                     }

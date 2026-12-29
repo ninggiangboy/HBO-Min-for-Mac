@@ -49,13 +49,14 @@ struct WatchedBar: View {
     let progress: Double?
     let width: CGFloat
     var inset: CGFloat = 12
+    var thickness: CGFloat = 4
 
     var body: some View {
         if let progress, progress < 1 {
             let length = width - 2 * inset
             Capsule().fill(.white.opacity(0.35))
-                .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: max(length * progress, 4)) }
-                .frame(width: length, height: 4)
+                .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: max(length * progress, thickness)) }
+                .frame(width: length, height: thickness)
                 .padding(.vertical, inset)
                 .frame(width: width)
                 .background(LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom))

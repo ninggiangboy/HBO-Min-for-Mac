@@ -72,7 +72,7 @@ struct MiniPlayer: View {
     private var picture: some View {
         ZStack {
             Color.black
-            MiniSurface(player: video, pictureInPicture: playback.pictureInPicture, isFront: playback.isMinimized)
+            PlainSurface(player: video, pictureInPicture: playback.pictureInPicture, isFront: playback.isMinimized)
             if playback.pictureInPicture.isActive {
                 Color.black
                 Image(systemName: "pip.fill").foregroundStyle(.white.opacity(0.7))

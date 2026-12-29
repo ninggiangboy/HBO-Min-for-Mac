@@ -100,10 +100,7 @@ private struct SubtitleSettings: View {
         Form {
             Section {
                 Picker("Subtitle Size", selection: $native.subtitleSize) {
-                    Text("Small").tag(80)
-                    Text("Medium").tag(100)
-                    Text("Large").tag(130)
-                    Text("Extra Large").tag(170)
+                    ForEach(NativePlayer.subtitleSizes, id: \.0) { Text($0.1).tag($0.0) }
                 }
             }
             Section {

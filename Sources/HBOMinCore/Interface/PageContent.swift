@@ -9,11 +9,14 @@ public struct PageContent: Equatable, Sendable {
     /// The rows of cards under it.
     public let rails: [Rail]
     private let hero: CatalogItem?
+    /// True for a page about its featured title, which then is no card among others.
+    private let isAboutHero: Bool
 
     /// `isTitlePage` tells a page about its featured title from a menu page that only picked one out.
     /// `tab` is the one the viewer chose, if any.
     public init(page: CatalogPage?, isTitlePage: Bool, grid: Bool, tab: String? = nil) {
         hero = page?.hero
+        isAboutHero = isTitlePage
         var all = page?.rails ?? []
         // Tabs are for pages that list everything. Others are short enough to show whole.
         let tabs = all.contains(where: \.isAlphabetical) ? page?.tabs ?? [] : []
@@ -30,6 +33,13 @@ public struct PageContent: Equatable, Sendable {
             first.items.append(hero)
         }
         (showcase, rails) = (first, Array(all.dropFirst()))
+    }
+
+    /// Every row of cards, where what a Mac page shows large comes first as a row called `title`.
+    public func rows(featured title: String) -> [Rail] {
+        guard !isAboutHero, var first = showcase ?? hero.map({ Rail(id: "featured", items: [$0]) }) else { return rails }
+        first.title = title
+        return [first] + rails
     }
 
     /// The tab `step` places from the one on show, or that one again at either end.

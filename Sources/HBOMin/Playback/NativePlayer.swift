@@ -70,6 +70,11 @@ final class NativePlayer {
 
     static let speeds = [0.5, 0.75, 1, 1.25, 1.5]
 
+    static let subtitleSizes: [(Int, String)] = [
+        (80, String(localized: "Small")), (100, String(localized: "Medium")), (130, String(localized: "Large")),
+        (170, String(localized: "Extra Large")),
+    ]
+
     static func name(ofSpeed speed: Double) -> String {
         speed == 1 ? String(localized: "Normal") : "\(speed.formatted())×"
     }

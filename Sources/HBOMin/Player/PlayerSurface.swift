@@ -30,8 +30,8 @@ struct PlayerSurface: NSViewRepresentable {
     }
 }
 
-/// The picture in the small bar. Takes no keys.
-struct MiniSurface: NSViewRepresentable {
+/// The picture where something else takes the keys: in the small bar, and in TV mode.
+struct PlainSurface: NSViewRepresentable {
     let player: AVPlayer
     let pictureInPicture: PictureInPicture
     let isFront: Bool

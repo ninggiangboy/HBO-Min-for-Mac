@@ -15,6 +15,11 @@ final class AppModel {
     /// Changes when the library should reload, so watch progress stays current.
     private(set) var libraryVersion = 0
 
+    /// The name of the profile in use, once the account has answered.
+    private(set) var profileName: String?
+    /// TV mode, while it is on.
+    private(set) var tv: TVModel?
+
     /// What was put in or taken out of My List since the site was last open, by series or film.
     private var savedChanges: [String: Bool] = [:]
 
@@ -31,12 +36,30 @@ final class AppModel {
                                       reports: ProgressClient(transport: transport)) { [weak site] item, time in
             site?.play(watch: item.watch, route: item.route, at: time)
         }
+        if UserDefaults.standard.bool(forKey: Preference.tvMode) { tv = TVModel(app: self) }
+    }
+
+    // MARK: TV mode
+
+    /// Swaps between the Mac interface and the one for a TV, on the page that is open.
+    func setTVMode(_ on: Bool) {
+        guard on != (tv != nil) else { return }
+        UserDefaults.standard.set(on, forKey: Preference.tvMode)
+        if on {
+            tv = TVModel(app: self)
+            // There is no small bar there.
+            expandPlayer()
+        } else {
+            tv?.input.stop()
+            tv = nil
+        }
     }
 
     // MARK: Library
 
     /// Chooses a sidebar entry and starts it from its first page.
     func select(_ target: LibrarySection) {
+        tv?.closeOverlays()
         section = target
         path = []
     }
@@ -71,6 +94,13 @@ final class AppModel {
 
     func reload() {
         if site.isShowing { site.reload() } else { returnToLibrary() }
+    }
+
+    /// Reads who is watching, whose places in films are kept apart from the others'.
+    func readProfile() async {
+        guard let profile = await catalog.profile() else { return }
+        profileName = profile.name
+        playback.use(profile: profile)
     }
 
     /// Leaves the site and refreshes the library.
@@ -112,8 +142,13 @@ final class AppModel {
         Task { try? await Task.sleep(for: .seconds(2)); open() }
     }
 
-    /// Shrinks the film into the small bar and refreshes the library behind it.
+    /// Shrinks the film into the small bar and refreshes the library behind it. TV mode has no such
+    /// bar, so there the film ends.
     func minimizePlayer() {
+        if tv != nil {
+            if playback.isActive { closePlayer() }
+            return
+        }
         withAnimation(.smooth(duration: 0.35)) { playback.minimize() }
         libraryVersion += 1
     }

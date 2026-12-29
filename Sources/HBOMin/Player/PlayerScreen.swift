@@ -17,14 +17,13 @@ struct PlayerScreen: View {
     @State private var isScrubbing = false
     @State private var panel: PlayerPanel?
     @State private var size = CGSize.zero
-    @State private var countdown = Self.wait
+    @State private var countdown = NextEpisodeCountdown.wait
     @State private var importFailed = false
     /// The item whose credits the viewer chose to watch.
     @State private var stayed: String?
     @AppStorage(Preference.autoplayNext) private var autoplayNext = true
     @AppStorage(Preference.syncProgress) private var syncProgress = true
 
-    private static let wait = 10
     private var native: NativePlayer { playback.native }
     private var next: CatalogItem? {
         // The countdown waits while the viewer is choosing an episode.
@@ -111,17 +110,7 @@ struct PlayerScreen: View {
         .onChange(of: panel == .episodes ? playback.nowPlaying?.id : nil) { _, id in
             if id != nil, let playing = playback.nowPlaying { playback.episodes.open(around: playing) }
         }
-        .task(id: autoplayNext ? next?.id : nil) {
-            countdown = Self.wait
-            guard autoplayNext, next != nil else { return }
-            while countdown > 0 {
-                try? await Task.sleep(for: .seconds(1))
-                guard !Task.isCancelled else { return }
-                // A pause also pauses the countdown; reaching the end does not.
-                if native.isPlaying || native.isAtEnd { countdown -= 1 }
-            }
-            playback.playNext()
-        }
+        .modifier(NextEpisodeCountdown(next: next, playback: playback, countdown: $countdown))
         .fileImporter(isPresented: $playback.isImportingSubtitles,
                       allowedContentTypes: SubtitleFile.extensions.compactMap { UTType(filenameExtension: $0) }) { result in
             if case .success(let file) = result { importFailed = !playback.importSubtitles(from: file) }
@@ -180,7 +169,7 @@ struct PlayerScreen: View {
     }
 
     @ViewBuilder private var promptButton: some View {
-        if let (title, target) = skip {
+        if let (title, target) = native.prompt?.skip {
             Button(title) { native.seek(to: target) }
                 .buttonStyle(PromptStyle())
         }
@@ -200,19 +189,10 @@ struct PlayerScreen: View {
                 Button(autoplayNext ? "Next Episode (\(countdown))" : "Next Episode", systemImage: "play.fill") {
                     playback.playNext()
                 }
-                .buttonStyle(PromptStyle(filled: autoplayNext ? 1 - Double(countdown) / Double(Self.wait) : 0))
+                .buttonStyle(PromptStyle(filled: autoplayNext ? 1 - Double(countdown) / Double(NextEpisodeCountdown.wait) : 0))
             }
         }
         .foregroundStyle(.white)
-    }
-
-    private var skip: (LocalizedStringKey, Double)? {
-        switch native.prompt {
-        case .enterProgramme(let target): ("Skip to Start", target)
-        case .skip(.intro, let target): ("Skip Intro", target)
-        case .skip(.recap, let target): ("Skip Recap", target)
-        default: nil
-        }
     }
 
     private func choose(_ episode: CatalogItem) {
@@ -243,7 +223,7 @@ struct PlayerScreen: View {
         case .accept:
             if next != nil {
                 playback.playNext()
-            } else if let (_, target) = skip {
+            } else if let (_, target) = native.prompt?.skip {
                 native.seek(to: target)
             } else {
                 return false

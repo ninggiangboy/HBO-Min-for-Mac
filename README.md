@@ -26,6 +26,7 @@ There is no screenshot of the player, because DRM makes captured video come out 
 - **Browsing** by section, search, seasons and episodes, and editing My List.
 - **Every genre**, in the sidebar and on the Categories page. Show only films or only series, and sort by title, newest release or recently added. Movies, Series and HBO can be narrowed to one genre.
 - **Full keyboard control**, in the library and in the player.
+- **TV mode** for a Mac connected to a TV: a full-screen interface to use from the sofa, with the arrow keys or a game controller.
 - **Settings** (⌘,) for language, light or dark look, playing the next episode, skipping intros and recaps by themselves, how far a skip goes, speed and subtitles.
 - **English and Vietnamese** interface, chosen in Settings → General.
 
@@ -103,6 +104,28 @@ The app remembers the file and the delay for each film or episode; importing ano
 | ⌥⌘T | Keep on top |
 
 In the library, use the arrow keys to move, Return to open and Esc to go back. On a season, filter or sort menu, ← / → change the choice.
+
+## TV mode
+
+Choose **View → TV Mode** (⇧⌘T). It fills the screen, and the app opens in it again until you leave it, with the last entry of its menu or the same shortcut. Everything in it can be reached with four arrows and two buttons:
+
+| | Keyboard | Game controller |
+|---|---|---|
+| Move | Arrow keys | Direction pad or left stick |
+| Choose | Return | A |
+| Back | Esc | B |
+| Open the menu | ← at the start of a row | The same, or Menu |
+| Play or pause | Space | X |
+| In a film: back or forward | ← / → | ← / →, or L1 / R1 |
+| In a film: controls, audio, subtitles, episodes, speed | ↑ or ↓ | ↑ or ↓ |
+| In a film: skip the intro, or play the next episode, when offered | Return | A |
+| Volume | The Mac's volume keys | L2 / R2 |
+
+The buttons are named as on an Xbox controller. Others that macOS supports should work too, and the hints on the screen show their own signs. To search, choose letters on the screen or type on the keyboard. **Settings → Interface Size** in its menu makes everything larger.
+
+Signing in, switching profile and importing subtitles are done outside TV mode.
+
+TV mode has not been tried with a real controller or on a TV yet. If the film stays black on the TV, the connection may not support protected video.
 
 ## Build
 

@@ -28,12 +28,16 @@ enum Preference {
     static let audioLanguage = "audioLanguage"
     /// Shows the title's own subtitles together with those from a file.
     static let dualSubtitles = "dualSubtitles"
+    /// True while the app is in TV mode, which it then also opens in.
+    static let tvMode = "tvMode"
+    /// How large TV mode is drawn, in percent.
+    static let tvScale = "tvScale"
 
     /// Values for settings the viewer has not touched. Call at launch. `@AppStorage` needs the same
     /// value where it is declared.
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [syncProgress: true, autoplayNext: true,
-                                                  skipSeconds: 10, defaultSpeed: 1.0])
+                                                  skipSeconds: 10, defaultSpeed: 1.0, tvScale: 100])
     }
 }
 

@@ -25,6 +25,18 @@ private let menuPage = CatalogPage(hero: item("promoted"), rails: [
     #expect(PageContent(page: nil, isTitlePage: false, grid: false).featured(slide: 0) == nil)
 }
 
+@Test func putsTheShowcaseFirstAmongTheRows() {
+    let rows = PageContent(page: menuPage, isTitlePage: false, grid: false).rows(featured: "Featured")
+    #expect(rows.map(\.id) == ["show", "r1"])
+    #expect(rows[0].title == "Featured")
+    #expect(rows[0].items.map(\.id) == ["a", "b", "promoted"])
+    // A title promoted by itself is a row of one. One the page is about is not a row at all.
+    let page = CatalogPage(hero: item("promoted"), rails: [Rail(id: "r1", items: [item("c")])])
+    #expect(PageContent(page: page, isTitlePage: false, grid: false).rows(featured: "").map(\.items.count) == [1, 1])
+    #expect(PageContent(page: page, isTitlePage: true, grid: false).rows(featured: "").map(\.id) == ["r1"])
+    #expect(PageContent(page: nil, isTitlePage: false, grid: false).rows(featured: "").isEmpty)
+}
+
 @Test func findsTheCardUnderTheCursor() {
     let map = ShelfMap(hasFeatured: true, railIDs: ["r1", "loading", "empty"], cardCounts: ["r1": 3, "empty": 0])
     #expect(map.counts == [1, 3, nil, 0])

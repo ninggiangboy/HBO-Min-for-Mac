@@ -14,11 +14,12 @@ The macOS app is two targets in one Swift package:
 | `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress, `WatchHistory` keeps it on this Mac |
 | `HBOMinCore/Site` | Controls the website: scripts for the web player |
 | `HBOMinCore/Subtitles` | Subtitles from a file: reading .srt and .vtt (`SubtitleFile`), what to show when, and keeping them per title (`SubtitleStore`) |
-| `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, sorting, subtitle position, which audio or subtitle track to choose (`TrackChoice`) |
+| `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, what a game controller asks for, sorting, subtitle position, which audio or subtitle track to choose (`TrackChoice`) |
 | `HBOMin/App` | Entry point, menus, the Settings window, and `AppModel`, which connects the parts |
 | `HBOMin/Site` | The signed-in web view and `PageTransport`, the real implementation of `ServiceTransport` |
 | `HBOMin/Playback` | `PlaybackController` decides what to play; `NativePlayer` plays one stream, `EpisodeBrowser` holds the episodes to switch to, `SystemControls` handles media keys and Control Center, `PictureInPicture` handles the floating window |
 | `HBOMin/Player`, `HBOMin/Library` | The watching interface and the browsing interface |
+| `HBOMin/TV` | The interface of TV mode, with models of its own over the same `AppModel` |
 | `HBOMin/Support` | Setting keys and their defaults (`Preference`), logs, accent color, light or dark look (`Appearance`), interface language (`AppLanguage`) |
 | `Resources/AppIcon.icon` | Icon Composer icon, compiled by `actool` during packaging |
 | `Resources/*.lproj` | Interface translations, copied into the app by `scripts/build-app.sh` |
@@ -43,6 +44,19 @@ There is one `FilmView`, owned by `PictureInPicture`, and the two take turns hol
 Choosing another title opens it over the window; the next episode stays where the last one was. There is no countdown in the bar, so the next episode starts at the very end.
 Opening the site goes through `AppModel.openSite`, which stops the film first: the site may play too, or change the profile.
 
+## TV mode
+
+`AppModel.tv` holds a `TVModel` while TV mode is on, and `RootView` then shows `TVRootView` and `TVPlayerView` in place of `LibraryView` and `PlayerScreen`. The section, the opened pages and the film stay in `AppModel` and `PlaybackController`, so switching keeps them.
+There is no small player there: leaving the film ends it (`AppModel.minimizePlayer`).
+
+- **Input.** `TVInput` turns keys and controllers into a `RemoteCommand`, and `TVModel.handle` passes it to the film, the menu, the settings or the page, whichever is in front. Views never take keys, and SwiftUI's own focus is not used. A controller only reports changes, so `PadReader` repeats what is held.
+- **What is chosen.** `FocusPlace` keeps it by the name of the line, so a row that loads or empties elsewhere does not move the viewer. Each line remembers its place; the lines of a grid share one.
+- **Pages.** `TVPage` lists the lines of a page and does what choosing one means. `TVModel.page` keeps a `TVPage` for each opened page, so going back finds the same place.
+- **Movement.** Rows and cards have fixed sizes (`TVSize`), and the views place them by calculation, drawing only those near the screen. `ScrollViewReader` ignores a scroll asked for while the last one is still moving, which happens whenever a button is held down.
+- **Size.** Everything is measured on a screen of 1920 by 1080 and multiplied by `tvUnit`.
+
+`RailFeed` reads the cards of a row for both interfaces. Something new to browse needs a view in each.
+
 ## When a stream breaks
 
 `PlaybackController` requests a new stream and resumes from the same position, up to three times (`PlaybackRecovery`), before switching to the web player.
@@ -56,7 +70,7 @@ Places are kept by profile and edit. `applied(to:)` puts them on an item for sho
 
 ## Long rows
 
-One answer holds only the start of a long row. `RailView` asks for the next (`CatalogClient.items`) when a card near the end comes into view, and reads the same number again after the library changes. Seasons are read whole.
+One answer holds only the start of a long row. `RailFeed` asks for the next (`CatalogClient.items`) when a card near the end comes into view, and reads the same number again after the library changes. Seasons are read whole.
 
 ## Lists of everything
 
@@ -74,7 +88,7 @@ With `Preference.dualSubtitles` on, that track stays on instead. `SubtitleLift.p
 
 | Change | Where |
 |---|---|
-| Add a way to sort lists | `Interface/ShelfOrder.swift`, and its name in `Library/RailView.swift` |
+| Add a way to sort lists | `Interface/ShelfOrder.swift`, and its name in `Library/RailFeed.swift` |
 | Add or edit a sidebar item | `Library/LibrarySection.swift`, and add it to the list in `LibraryView` if it is not a genre |
 | The service changes catalog addresses | `API/Catalog/CatalogPath.swift` |
 | The service changes the catalog JSON format | `API/Catalog/ResourceGraph.swift` (single items), `API/Catalog/Catalog.swift` (whole pages) |
@@ -83,6 +97,10 @@ With `Preference.dualSubtitles` on, that track stays on instead. `SubtitleLift.p
 | Add a new skip button | `PlaybackMarker` in `PlaybackOffer.swift`, `PlayerPrompt.swift`, then `PlayerScreen.skip` |
 | Add a button to the control bar | `Player/PlayerBar.swift` |
 | Add a key in the player | `PlayerKey` in `Player/PlayerSurface.swift`, then `PlayerScreen.handle` |
+| Add a key or button in TV mode | `Interface/RemoteCommand.swift` or `Interface/PadReader.swift`, then `TVModel.handle` |
+| Add an entry to the menu of TV mode | `TVModel.MenuEntry` in `TV/TVModel.swift` |
+| Add a control over the film in TV mode | `TVPlayer.Button` in `TV/TVPlayer.swift`, then its name in `TVPlayerView` |
+| Add a setting to TV mode | `TVSettings.lines` |
 | Change the list of episodes in the player | `Player/EpisodePanel.swift`; what it shows comes from `CatalogClient.episodes` |
 | Add a menu command or keyboard shortcut | `App/AppMenus.swift` |
 | Add or edit interface text | The English string where it is used, then its translation in `Resources/vi.lproj` |
