@@ -60,7 +60,7 @@ func tellsSignedOutFromFailed(status: Int, error: CatalogError) async {
     let user = #"{"data":{"type":"user","id":"u","attributes":{"selectedProfileId":"p2"}}}"#
     let profiles = #"{"data":[{"id":"p1","attributes":{"profileName":"One"}},{"id":"p2","attributes":{"profileName":"Two"}}]}"#
     let transport = StubTransport(["/users/me": [reply(200, user)], "/users/me/profiles": [reply(200, profiles)]])
-    #expect(await client(transport).profileName() == "Two")
+    #expect(await client(transport).profile()?.name == "Two")
 }
 
 @MainActor

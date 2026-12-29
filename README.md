@@ -18,6 +18,7 @@ There is no screenshot of the player, because DRM makes captured video come out 
 - **Skip buttons** for intros and recaps, and a countdown to the next episode.
 - **Audio and subtitles** remember your last choice; subtitle size and playback speed are adjustable.
 - **Your own subtitles** from an `.srt` or `.vtt` file, for titles that lack your language, with a delay control to line them up.
+- **Carries on where you stopped**, kept on your Mac and on your account.
 - **Picture in Picture**, media keys and Control Center.
 - **Browsing** by section and genre, search, seasons and episodes, and editing My List.
 - **Full keyboard control**, in the library and in the player.
@@ -40,7 +41,7 @@ If you prefer the terminal, this does the same as step 3:
 xattr -dr com.apple.quarantine "/Applications/HBO Min.app"
 ```
 
-Watch progress is **not** saved to your account by default. Turn it on with Playback → Save Watch Progress to Account.
+Where you stopped is saved to your account, so other devices and the Continue Watching row know about it. To keep it on this Mac only, turn off Playback → Save Watch Progress to Account.
 
 ### Update
 
@@ -104,7 +105,7 @@ See [docs/architecture.md](docs/architecture.md) for how the code is organised a
 
 ## Privacy
 
-API calls that need your account run inside the signed-in web page, so your session token never leaves it. Logs stay on your Mac in `~/Library/Application Support/HBO Min` and leave out paths, queries and tokens.
+API calls that need your account run inside the signed-in web page, so your session token never leaves it. Logs stay on your Mac in `~/Library/Application Support/HBO Min` and leave out paths, queries and tokens. The same folder holds `history.json`, which lists where you stopped by the service's IDs, without titles.
 
 ## Disclaimer
 

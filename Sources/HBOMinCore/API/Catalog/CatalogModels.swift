@@ -75,6 +75,11 @@ public struct Rail: Identifiable, Hashable, Sendable {
     }
 }
 
+/// One of the people who share the account.
+public struct Profile: Equatable, Sendable {
+    public var id, name: String
+}
+
 /// The episodes of one season that can be played, for choosing another while one is playing.
 public struct EpisodeList: Equatable, Sendable {
     /// Nil when the series does not offer a choice of season.

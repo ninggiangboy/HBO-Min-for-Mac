@@ -11,7 +11,7 @@ The macOS app is two targets in one Swift package:
 |---|---|
 | `HBOMinCore/API` | Everything that talks to the service. `ServiceTransport` is the boundary; `PageScripts+Bridge` is the part that runs inside the page |
 | `HBOMinCore/API/Catalog` | `CatalogClient` (reads the catalog, edits My List), addresses (`CatalogPath`), turning JSON into models |
-| `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress |
+| `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress, `WatchHistory` keeps it on this Mac |
 | `HBOMinCore/Site` | Controls the website: scripts for the web player, and recording API samples with sensitive data removed |
 | `HBOMinCore/Subtitles` | Subtitles from a file: reading .srt and .vtt (`SubtitleFile`), what to show when, and keeping them per title (`SubtitleStore`) |
 | `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position |
@@ -46,6 +46,12 @@ Opening the site goes through `AppModel.openSite`, which stops the film first: t
 
 `PlaybackController` requests a new stream and resumes from the same position, up to three times (`PlaybackRecovery`), before switching to the web player.
 A stream that never managed to play switches to the web player immediately. The FairPlay key lasts about 6 hours (measured on 2026-12-28); the app requests a renewal 5 minutes before it expires.
+
+## Where a title carries on
+
+`ProgressSync` always saves the place on this Mac (`WatchHistory`, in `history.json`), and also sends it to the account unless `Preference.syncProgress` is off (it is on by default, set in `Preference.registerDefaults`).
+The service does not say when its place was saved, so `WatchHistory` remembers what the account has said or accepted for each title. An unknown place means the title was watched on another device since, and wins. Otherwise the one on this Mac does.
+Places are kept by profile and edit. `applied(to:)` puts them on an item for showing or playing; hand `record` the item as the service described it. A series page still starts the episode the account names.
 
 ## Long rows
 

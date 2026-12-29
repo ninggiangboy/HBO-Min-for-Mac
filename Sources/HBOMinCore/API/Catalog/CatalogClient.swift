@@ -71,12 +71,12 @@ public struct CatalogClient {
         return Catalog.videos(from: reply.body).first { $0.editID != nil }
     }
 
-    /// The name of the profile in use, when the account answers.
-    public func profileName() async -> String? {
+    /// The profile in use, when the account answers.
+    public func profile() async -> Profile? {
         guard let user = try? await get(CatalogPath.account), user.status == 200,
               let profiles = try? await get(CatalogPath.profiles), profiles.status == 200
         else { return nil }
-        return Catalog.profileName(user: user.body, profiles: profiles.body)
+        return Catalog.profile(user: user.body, profiles: profiles.body)
     }
 
     /// Puts a series or film in My List, or takes it out. False when the service did not accept it.

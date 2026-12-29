@@ -25,7 +25,10 @@ struct LibraryView: View {
             }
             // Read again after the site has been open, where the profile can be changed.
             .task(id: model.libraryVersion) {
-                if let name = await model.catalog.profileName() { profileName = name }
+                if let profile = await model.catalog.profile() {
+                    profileName = profile.name
+                    model.playback.use(profile: profile)
+                }
             }
             .safeAreaBar(edge: .bottom) {
                 Menu {

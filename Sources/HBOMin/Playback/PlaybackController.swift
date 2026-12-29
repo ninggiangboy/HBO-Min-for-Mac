@@ -13,6 +13,8 @@ final class PlaybackController {
     private(set) var isSwitching = false
     let episodes: EpisodeBrowser
     let pictureInPicture = PictureInPicture()
+    /// Where titles were left on this Mac.
+    let history = WatchHistory(file: AppFiles.folder.appending(path: "history.json"))
     /// Subtitles the viewer added to this title from a file.
     private(set) var imported: ImportedSubtitles? {
         didSet { native.hidesSubtitles = imported?.isShown == true }
@@ -55,6 +57,13 @@ final class PlaybackController {
         }
         opensFull = true
         change(to: item, route: route)
+    }
+
+    /// Places are kept on this Mac for each profile apart.
+    func use(profile: Profile) {
+        do { try history.use(profile: profile.id) } catch {
+            AppLog.playback("profile not saved, error \((error as NSError).code)")
+        }
     }
 
     /// Shrinks the film into the small bar.
@@ -182,9 +191,13 @@ final class PlaybackController {
 
     private func start(_ item: CatalogItem, offer: PlaybackOffer, session: String, again: Bool,
                        onFailure: @escaping () -> Void) {
-        let saved = (item.progress ?? 0) < 1 ? item.position : nil
+        // Ends the last playback first, so that its place is known if this is the same title.
+        let last = again ? native.time : 0
+        endProgress()
+        let kept = history.applied(to: item)
+        let saved = (kept.progress ?? 0) < 1 ? kept.position : nil
         // Read before the old stream is torn down. The viewer may have moved while it was broken.
-        let position = again ? max(native.time - (native.offer?.programmeStart ?? 0), 0) : saved
+        let position = again ? max(last - (native.offer?.programmeStart ?? 0), 0) : saved
         let paused = again && native.isPaused
         native.onFailure = onFailure
         if nowPlaying?.id != item.id {
@@ -195,10 +208,10 @@ final class PlaybackController {
         (isRecovering, isSwitching) = (false, false)
         if opensFull { isMinimized = false }
         opensFull = false
-        endProgress()
         native.play(offer, resumeAt: position, paused: paused)
         systemControls.start(self)
-        progress = ProgressSync(native: native, item: item, offer: offer, session: session, client: reports)
+        progress = ProgressSync(native: native, item: item, offer: offer, session: session, client: reports,
+                                history: history)
         progress?.start()
     }
 

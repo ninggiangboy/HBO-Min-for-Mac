@@ -7,6 +7,7 @@ struct EpisodePanel: View {
 
     let browser: EpisodeBrowser
     let playing: CatalogItem?
+    let history: WatchHistory
     let choose: (CatalogItem) -> Void
     let close: () -> Void
 
@@ -83,7 +84,7 @@ struct EpisodePanel: View {
             ScrollView {
                 LazyVStack(spacing: 2) {
                     ForEach(items) { item in
-                        EpisodeRow(item: item, isPlaying: item.videoID == playing?.videoID,
+                        EpisodeRow(item: history.applied(to: item), isPlaying: item.videoID == playing?.videoID,
                                    isMarked: item.id == browser.marked?.id) { choose(item) }
                             .id(item.id)
                     }

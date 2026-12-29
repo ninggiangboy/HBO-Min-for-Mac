@@ -7,6 +7,7 @@ struct HBOMinApp: App {
     @NSApplicationDelegateAdaptor private var quitting: QuitDelegate
 
     init() {
+        Preference.registerDefaults()
         URLCache.shared = URLCache(memoryCapacity: 64 << 20, diskCapacity: 512 << 20)
         let model = AppModel()
         _model = State(initialValue: model)

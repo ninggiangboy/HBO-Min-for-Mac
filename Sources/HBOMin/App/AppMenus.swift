@@ -6,7 +6,7 @@ struct PlaybackMenu: View {
     let model: AppModel
 
     @AppStorage(Preference.floatOnTop) private var floatOnTop = false
-    @AppStorage(Preference.syncProgress) private var syncProgress = false
+    @AppStorage(Preference.syncProgress) private var syncProgress = true
 
     var body: some View {
         @Bindable var native = model.playback.native

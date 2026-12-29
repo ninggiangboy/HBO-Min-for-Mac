@@ -75,7 +75,7 @@
 
 /* Player */
 "Back to Library" = "Về thư viện";
-"Watch progress is not being saved (turn on in the Playback menu)" = "Đang không ghi tiến độ xem (bật trong menu Phát)";
+"Watch progress is saved on this Mac only (change in the Playback menu)" = "Tiến độ xem chỉ lưu trên máy này (đổi trong menu Phát)";
 "Watch Credits" = "Xem chữ cuối";
 "Next Episode" = "Tập tiếp theo";
 "Episodes" = "Danh sách tập";

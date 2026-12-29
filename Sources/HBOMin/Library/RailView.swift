@@ -144,7 +144,7 @@ struct RailView: View {
     private var cards: some View {
         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
             Button { model.open(item) } label: {
-                Card(item: item, selected: index == selected)
+                Card(item: model.playback.history.applied(to: item), selected: index == selected)
             }
             .buttonStyle(.plain)
             .id(item.id)

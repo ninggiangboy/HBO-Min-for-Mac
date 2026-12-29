@@ -11,8 +11,8 @@ public enum Catalog {
         return list.map(Resource.init).compactMap(graph.videoItem)
     }
 
-    /// The name of the profile the account says is selected.
-    public static func profileName(user: Data, profiles: Data) -> String? {
+    /// The profile the account says is selected.
+    public static func profile(user: Data, profiles: Data) -> Profile? {
         func content(_ data: Data) -> Any? {
             (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["data"]
         }
@@ -21,6 +21,7 @@ public enum Catalog {
               let list = content(profiles) as? [[String: Any]]
         else { return nil }
         return list.map(Resource.init).first { $0.id == selected }?.string("profileName")
+            .map { Profile(id: selected, name: $0) }
     }
 
     /// Reads a route or collection answer from the catalog service.

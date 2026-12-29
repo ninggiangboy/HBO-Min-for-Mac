@@ -22,7 +22,7 @@ struct PlayerScreen: View {
     @State private var importFailed = false
     /// The item whose credits the viewer chose to watch.
     @State private var stayed: String?
-    @AppStorage(Preference.syncProgress) private var syncProgress = false
+    @AppStorage(Preference.syncProgress) private var syncProgress = true
 
     private static let wait = 10
     private var native: NativePlayer { playback.native }
@@ -89,7 +89,8 @@ struct PlayerScreen: View {
         }
         .overlay(alignment: .topTrailing) {
             if panel == .episodes {
-                EpisodePanel(browser: playback.episodes, playing: playback.nowPlaying, choose: choose) {
+                EpisodePanel(browser: playback.episodes, playing: playback.nowPlaying,
+                             history: playback.history, choose: choose) {
                     withAnimation { panel = nil }
                 }
                 .padding(.top, 36)
@@ -156,7 +157,7 @@ struct PlayerScreen: View {
             .help("Back to Library")
             // The list of episodes needs its room in a small window.
             if !syncProgress, panel != .episodes {
-                Text("Watch progress is not being saved (turn on in the Playback menu)")
+                Text("Watch progress is saved on this Mac only (change in the Playback menu)")
                     .font(.callout)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)

@@ -142,8 +142,8 @@ func asksForAnImageWidthTheServerAccepts(pixels: Int, width: String) throws {
     let profiles = try JSONSerialization.data(withJSONObject: ["data": [
         resource("profile", "p1", ["profileName": "An"]), resource("profile", "p2", ["profileName": "Bình"]),
     ]])
-    #expect(Catalog.profileName(user: user, profiles: profiles) == "Bình")
+    #expect(Catalog.profile(user: user, profiles: profiles) == Profile(id: "p2", name: "Bình"))
 
     let unknown = try response(resource("user", "u", ["selectedProfileId": "gone"]), [])
-    #expect(Catalog.profileName(user: unknown, profiles: profiles) == nil)
+    #expect(Catalog.profile(user: unknown, profiles: profiles) == nil)
 }
