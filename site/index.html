@@ -18,23 +18,13 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<svg class="sprite" aria-hidden="true">
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.3 7 3.8 7 4.600z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6.5 4h3.500v16H6.500zM14 4h3.500v16H14z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M12 4.500a8 8 0 1 1-7.6 5.5"/><path d="M12.5 1.5 9 4.500l3.5 3"/><text x="12" y="15.6">10</text></symbol>
-  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M12 4.500a8 8 0 1 0 7.6 5.5"/><path d="M11.5 1.5 15 4.500l-3.5 3"/><text x="12" y="15.6">10</text></symbol>
-  <symbol id="i-captions" viewBox="0 0 24 24"><path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.500v8a2.5 2.5 0 0 1-2.5 2.500H12l-4.5 4v-4h-2A2.5 2.5 0 0 1 3 14.500v-8A2.5 2.5 0 0 1 5.5 4z"/><path d="M7 9.500h4M13.5 9.500H17M7 13h6.500M16 13h1"/></symbol>
-  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M10 4H4v6M4 4l6.5 6.500M14 20h6v-6M20 20l-6.5-6.5"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-</svg>
-
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="hero">
   <nav class="nav wrap" aria-label="Main">
     <a class="brand" href="#"><img src="images/icon.png" width="36" height="36" alt="">HBO Min</a>
     <ul class="nav__links">
-      <li><a href="#player">Player</a></li>
+      <li><a href="#features">Features</a></li>
       <li><a href="#keyboard">Keyboard</a></li>
       <li><a href="#install">Install</a></li>
       <li><a href="https://github.com/ninggiangboy/HBO-Min-for-Mac">GitHub</a></li>
@@ -54,59 +44,6 @@
 </header>
 
 <main id="main">
-  <section class="player" id="player" tabindex="0" role="group" aria-label="Player demo">
-    <div class="player__intro">
-      <h2>Screenshots of the player come out black</h2>
-      <p>DRM blanks captured video. So here is a working copy of the controls instead, over a film made only of subtitles.</p>
-      <p class="player__hint">Click the picture, then try <kbd>Space</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>C</kbd> <kbd>F</kbd></p>
-    </div>
-
-    <div class="player__subs">
-      <p class="sub sub--file" lang="vi">Hai phụ đề cùng lúc: của bạn từ file ở trên, của phim ở dưới.</p>
-      <p class="sub sub--title" lang="en">Two subtitles at once: yours from a file on top, the film's own below.</p>
-    </div>
-
-    <div class="player__prompt">
-      <button class="glass prompt" type="button" id="prompt" hidden></button>
-    </div>
-
-    <div class="player__bar">
-      <div class="player__row">
-        <p class="player__title"><span>A film without a picture</span><strong>HBO Min</strong></p>
-        <div class="glass options">
-          <button class="icon" type="button" id="captions" aria-expanded="false" aria-controls="tracks" aria-label="Audio and Subtitles"><svg><use href="#i-captions"/></svg></button>
-          <button class="icon" type="button" id="fullscreen" aria-label="Full Screen"><svg><use href="#i-expand"/></svg></button>
-        </div>
-        <div class="tracks" id="tracks" hidden>
-          <fieldset>
-            <legend>Subtitles</legend>
-            <label><input type="radio" name="track" value="off"><span>Off</span></label>
-            <label><input type="radio" name="track" value="title"><span>English</span></label>
-            <label><input type="radio" name="track" value="file" checked><span>tieng-viet.srt</span></label>
-          </fieldset>
-          <div class="tracks__file" id="file-options">
-            <label><input type="checkbox" id="dual" checked><span>Show with Title's Subtitles</span></label>
-            <div class="delay">
-              <span><span>Delay</span> <output id="delay">0.0 s</output></span>
-              <span class="delay__buttons">
-                <button type="button" data-delay="-0.5" aria-label="Lower delay">−</button>
-                <button type="button" data-delay="0.5" aria-label="Raise delay">+</button>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="glass transport">
-        <button class="icon" type="button" id="back" aria-label="Back 10 seconds"><svg><use href="#i-back"/></svg></button>
-        <button class="icon icon--big" type="button" data-toggle aria-label="Play"><svg><use href="#i-play"/></svg></button>
-        <button class="icon" type="button" id="forward" aria-label="Forward 10 seconds"><svg><use href="#i-forward"/></svg></button>
-        <span class="time" id="elapsed">0:07</span>
-        <input class="scrubber" id="scrubber" type="range" min="0" max="48" step="0.1" value="7" aria-label="Timeline">
-        <span class="time" id="remaining">-0:41</span>
-      </div>
-    </div>
-  </section>
-
   <section class="browse wrap">
     <img class="window browse__back" src="images/browse.jpg"
          width="1600" height="1095" loading="lazy"
@@ -120,14 +57,14 @@
     </div>
   </section>
 
-  <section class="watching wrap">
+  <section class="watching wrap" id="features">
     <h2>While you watch</h2>
     <dl class="facts">
       <div><dt>Resume anywhere</dt><dd>Where you stopped is kept on this Mac and on your account, so your other devices know it too.</dd></div>
       <div><dt>Keep it playing while you browse</dt><dd>Leave the film and it shrinks into a small bar. Click its picture to open it again.</dd></div>
       <div><dt>Skip the intro</dt><dd>Buttons for intros and recaps, and a countdown to the next episode. Settings can do both for you.</dd></div>
       <div><dt>Change episode in the player</dt><dd>Open the list, pick another episode or season, and never leave the film.</dd></div>
-      <div><dt>Set the sound and subtitles once</dt><dd>Your last choice carries over to the next title. Subtitle size and speed are adjustable.</dd></div>
+      <div><dt>Show two subtitles at once</dt><dd>Put your own .srt or .vtt file above the title's own subtitles. Size and delay are adjustable.</dd></div>
       <div><dt>Use what macOS already has</dt><dd>Picture in Picture, media keys, Control Center, and a light or dark look.</dd></div>
     </dl>
   </section>
@@ -188,13 +125,6 @@
     <li><a href="https://github.com/ninggiangboy/HBO-Min-for-Mac/issues">Report a problem</a></li>
   </ul>
 </footer>
-
-<aside class="mini" id="mini" aria-label="Small player" hidden>
-  <button class="icon" type="button" data-toggle aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
-  <a class="mini__film" href="#player" id="mini-open"><strong>HBO Min</strong><span id="mini-line"></span></a>
-  <button class="icon" type="button" id="mini-close" aria-label="Stop"><svg><use href="#i-close"/></svg></button>
-  <span class="mini__progress" id="mini-progress"></span>
-</aside>
 
 <script src="page.js"></script>
 </body>
