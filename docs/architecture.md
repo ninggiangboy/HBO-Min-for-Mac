@@ -14,7 +14,7 @@ The macOS app is two targets in one Swift package:
 | `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress, `WatchHistory` keeps it on this Mac |
 | `HBOMinCore/Site` | Controls the website: scripts for the web player, and recording API samples with sensitive data removed |
 | `HBOMinCore/Subtitles` | Subtitles from a file: reading .srt and .vtt (`SubtitleFile`), what to show when, and keeping them per title (`SubtitleStore`) |
-| `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position |
+| `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position, which audio or subtitle track to choose (`TrackChoice`) |
 | `HBOMin/App` | Entry point, menus, and `AppModel`, which connects the parts |
 | `HBOMin/Site` | The signed-in web view and `PageTransport`, the real implementation of `ServiceTransport` |
 | `HBOMin/Playback` | `PlaybackController` decides what to play; `NativePlayer` plays one stream, `EpisodeBrowser` holds the episodes to switch to, `SystemControls` handles media keys and Control Center, `PictureInPicture` handles the floating window |

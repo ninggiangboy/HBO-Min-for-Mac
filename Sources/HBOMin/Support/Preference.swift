@@ -11,6 +11,10 @@ enum Preference {
     static let subtitleSize = "subtitleSize"
     static let subtitleTrack = "subtitleTrack"
     static let audioTrack = "audioTrack"
+    /// Languages of the last tracks chosen, for titles that name their tracks differently. They stay
+    /// when subtitles are turned off, so they can be turned on again.
+    static let subtitleLanguage = "subtitleLanguage"
+    static let audioLanguage = "audioLanguage"
 
     /// Values for settings the viewer has not touched, where they are not simply off. Call at launch.
     static func registerDefaults() {
