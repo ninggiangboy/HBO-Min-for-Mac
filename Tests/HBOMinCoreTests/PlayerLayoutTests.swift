@@ -34,3 +34,17 @@ import Testing
     #expect(SubtitleLift.overlay(width: 1600, height: 1300, pictureRatio: 16 / 9, barHeight: 140).bottom == 245)
     #expect(SubtitleLift.overlay(width: 0, height: 0, pictureRatio: 16 / 9, barHeight: nil).bottom == 0)
 }
+
+@Test func twoSubtitlesMeetWithoutCoveringEachOtherOrTheBar() throws {
+    // The 720 point picture spans 40...760, and subtitles keep 36 points clear of its bottom.
+    let hidden = try #require(SubtitleLift.pair(width: 1280, height: 800, pictureRatio: 16 / 9, barHeight: nil, scale: 1))
+    #expect(abs(hidden.line - 83) < 0.01)
+    // Both measure to the same height on screen.
+    #expect(abs(hidden.bottom - (800 - 40 - 720 * hidden.line / 100)) < 0.01)
+
+    let shown = try #require(SubtitleLift.pair(width: 1280, height: 800, pictureRatio: 16 / 9, barHeight: 148, scale: 1))
+    #expect(shown.bottom >= 148 + 720 * 0.12 - 0.01)
+    let large = try #require(SubtitleLift.pair(width: 1280, height: 800, pictureRatio: 16 / 9, barHeight: nil, scale: 1.7))
+    #expect(large.line < hidden.line)
+    #expect(SubtitleLift.pair(width: 0, height: 0, pictureRatio: 16 / 9, barHeight: nil, scale: 1) == nil)
+}

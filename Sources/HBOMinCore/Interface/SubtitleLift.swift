@@ -21,4 +21,17 @@ public enum SubtitleLift {
         let picture = min(height, width / pictureRatio)
         return (picture, max((height - picture) / 2 + picture * 0.05, barHeight ?? 0))
     }
+
+    /// Where two subtitles meet when both are shown: the player's own hang down from `line`, in
+    /// percent from the top of the picture, and the app's stand on `bottom`, measured from the
+    /// bottom of the view. `scale` is the size of the text, where 1 is the usual one.
+    public static func pair(width: Double, height: Double, pictureRatio: Double, barHeight: Double?,
+                            scale: Double) -> (line: Double, bottom: Double)? {
+        guard width > 0, height > 0, pictureRatio > 0 else { return nil }
+        let (picture, clear) = overlay(width: width, height: height, pictureRatio: pictureRatio, barHeight: barHeight)
+        let band = (height - picture) / 2
+        // Two lines of the player's text fit under the line.
+        let line = max(100 - (clear - band) / picture * 100 - 12 * scale, 50)
+        return (line, band + picture * (1 - line / 100))
+    }
 }

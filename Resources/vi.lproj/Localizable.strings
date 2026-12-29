@@ -92,6 +92,8 @@
 "Off" = "Tắt";
 "Loading…" = "Đang tải…";
 "Import Subtitles…" = "Thêm phụ đề từ file…";
+"Show with Title's Subtitles" = "Hiện cùng phụ đề của phim";
+"Shows the file's subtitles above the title's own" = "Phụ đề từ file nằm trên phụ đề của phim";
 "Delay: %@ s" = "Độ trễ: %@ giây";
 "Raise it when subtitles appear too early, lower it when they appear too late" = "Tăng khi phụ đề hiện quá sớm, giảm khi hiện quá muộn";
 "No subtitles could be read from this file." = "Không đọc được phụ đề từ file này.";

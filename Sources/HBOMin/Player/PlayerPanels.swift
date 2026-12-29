@@ -16,7 +16,13 @@ struct TrackPanel: View {
         HStack(alignment: .top, spacing: 20) {
             if native.isSettled {
                 if let audio = native.trackMenus.first(where: { $0.id == "audio" }) {
-                    column(audio.title) { options(of: audio) }
+                    column(audio.title) {
+                        ForEach(audio.options, id: \.self) { option in
+                            PanelRow(name: option.displayName(with: AppLanguage.locale), isChosen: audio.selected == option) {
+                                native.select(option, in: audio)
+                            }
+                        }
+                    }
                 }
                 // Always there, so a title without subtitles can be given some.
                 VStack(alignment: .leading, spacing: 8) {
@@ -41,31 +47,19 @@ struct TrackPanel: View {
         .frame(width: 200)
     }
 
-    private func options(of menu: TrackMenu, isReplaced: Bool = false,
-                         choosing: @escaping () -> Void = {}) -> some View {
-        ForEach(menu.options, id: \.self) { option in
-            PanelRow(name: option.displayName(with: AppLanguage.locale),
-                     isChosen: !isReplaced && menu.selected == option) {
-                choosing()
-                native.select(option, in: menu)
-            }
-        }
-    }
 
     @ViewBuilder private var subtitles: some View {
-        let menu = native.trackMenus.first { $0.id == "subtitles" }
-        let showsImported = playback.imported?.isShown == true
-        if menu?.allowsNone != false {
-            PanelRow(name: String(localized: "Off"), isChosen: !showsImported && menu?.selected == nil) {
-                playback.showImportedSubtitles(false)
-                if let menu { native.select(nil, in: menu) }
-            }
+        if playback.canTurnOffSubtitles {
+            PanelRow(name: String(localized: "Off"), isChosen: !playback.isShowingSubtitles,
+                     choose: playback.turnOffSubtitles)
         }
         if let imported = playback.imported {
-            PanelRow(name: imported.name, isChosen: showsImported) { playback.showImportedSubtitles(true) }
+            PanelRow(name: imported.name, isChosen: imported.isShown, choose: playback.chooseImportedSubtitles)
         }
-        if let menu {
-            options(of: menu, isReplaced: showsImported) { playback.showImportedSubtitles(false) }
+        ForEach(native.subtitleMenu?.options ?? [], id: \.self) { option in
+            PanelRow(name: option.displayName(with: AppLanguage.locale), isChosen: playback.isShowing(subtitle: option)) {
+                playback.choose(subtitle: option)
+            }
         }
     }
 
@@ -73,6 +67,11 @@ struct TrackPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             Divider()
             if let imported = playback.imported, imported.isShown {
+                if native.subtitleMenu?.options.isEmpty == false {
+                    Toggle("Show with Title's Subtitles",
+                           isOn: Binding(get: { playback.showsBothSubtitles }, set: { playback.showsBothSubtitles = $0 }))
+                        .help("Shows the file's subtitles above the title's own")
+                }
                 Stepper(value: Binding(get: { imported.delay }, set: playback.setSubtitleDelay),
                         step: 0.25) {
                     Text("Delay: \(imported.delay.formatted(.number.precision(.fractionLength(2)).sign(strategy: .always(includingZero: false)))) s")

@@ -15,6 +15,8 @@ enum Preference {
     /// when subtitles are turned off, so they can be turned on again.
     static let subtitleLanguage = "subtitleLanguage"
     static let audioLanguage = "audioLanguage"
+    /// Shows the title's own subtitles together with those from a file.
+    static let dualSubtitles = "dualSubtitles"
 
     /// Values for settings the viewer has not touched, where they are not simply off. Call at launch.
     static func registerDefaults() {

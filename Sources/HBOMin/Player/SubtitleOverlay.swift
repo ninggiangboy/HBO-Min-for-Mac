@@ -10,6 +10,8 @@ struct SubtitleOverlay: View {
     let size: CGSize
     /// Nil while the control bar is hidden.
     let barHeight: Double?
+    /// Where to stand instead, above the title's own subtitles when both are shown.
+    var bottom: Double?
 
     var body: some View {
         let place = SubtitleLift.overlay(width: size.width, height: size.height,
@@ -28,7 +30,7 @@ struct SubtitleOverlay: View {
                     .frame(maxWidth: place.picture * native.pictureRatio * 0.8)
             }
         }
-        .padding(.bottom, place.bottom)
+        .padding(.bottom, bottom ?? place.bottom)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .allowsHitTesting(false)
     }

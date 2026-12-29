@@ -62,6 +62,7 @@ One answer holds only the start of a long row. `RailView` asks for the next (`Ca
 `SubtitleOverlay` draws them over the picture, because AVPlayer only draws subtitles that are part of the stream. Picture in Picture shows the player's layer alone, so they do not appear there.
 Their times count from the start of the programme, not of the stream, which may open with bumpers. They are saved by edit (`editID`), since each cut of a title has its own timing.
 While they are shown, the stream's own track is off, and `TrackMemory` ignores that change so it does not carry over to other titles.
+With `Preference.dualSubtitles` on, that track stays on instead. `SubtitleLift.pair` gives the line where the two meet: the player's text hangs down from it, and the file's stands on it.
 
 ## Where to make a change
 

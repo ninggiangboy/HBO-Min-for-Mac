@@ -18,6 +18,7 @@ There is no screenshot of the player, because DRM makes captured video come out 
 - **Skip buttons** for intros and recaps, and a countdown to the next episode.
 - **Audio and subtitles** remember your last choice; subtitle size and playback speed are adjustable.
 - **Your own subtitles** from an `.srt` or `.vtt` file, for titles that lack your language, with a delay control to line them up.
+- **Two subtitles at once**: those from your file above the title's own, for learning a language.
 - **Carries on where you stopped**, kept on your Mac and on your account.
 - **Picture in Picture**, media keys and Control Center.
 - **Browsing** by section and genre, search, seasons and episodes, and editing My List.
@@ -60,6 +61,8 @@ defaults delete local.hbomin.client
 ## Add subtitles from a file
 
 While a title plays, open **Audio and Subtitles** in the control bar and choose **Import Subtitles…**. If the lines appear too early or too late, change **Delay** in the same list.
+
+To see them together with the title's own subtitles, turn on **Show with Title's Subtitles** and choose a language in the same list.
 
 The app remembers the file and the delay for each film or episode; importing another file replaces it. Imported subtitles are not shown in Picture in Picture or in the web player.
 

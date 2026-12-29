@@ -70,6 +70,7 @@ final class NativePlayer {
     var isPlaying: Bool { player?.timeControlStatus == .playing }
     var isAtEnd: Bool { duration > 0 && time >= duration - 1 }
     var prompt: PlayerPrompt? { offer?.prompt(at: time) }
+    var subtitleMenu: TrackMenu? { trackMenus.first { $0.id == "subtitles" } }
 
     /// `position` is in the programme, without what comes ahead of it in the stream.
     func play(_ offer: PlaybackOffer, resumeAt position: Double?, paused: Bool = false) {
@@ -248,7 +249,7 @@ final class NativePlayer {
     private func applySubtitleHiding() {
         tracks?.ignoresSubtitles = hidesSubtitles
         guard let item = player?.currentItem,
-              let menu = trackMenus.first(where: { $0.id == "subtitles" }) else { return }
+              let menu = subtitleMenu else { return }
         item.select(hidesSubtitles ? nil : menu.selected, in: menu.group)
     }
 

@@ -1,3 +1,4 @@
+import AVFoundation
 import HBOMinCore
 import SwiftUI
 
@@ -17,8 +18,25 @@ final class PlaybackController {
     let history = WatchHistory(file: AppFiles.folder.appending(path: "history.json"))
     /// Subtitles the viewer added to this title from a file.
     private(set) var imported: ImportedSubtitles? {
-        didSet { native.hidesSubtitles = imported?.isShown == true }
+        didSet { updateSubtitleHiding() }
     }
+    /// True when subtitles from a file are shown together with the title's own, not in their place.
+    var showsBothSubtitles = UserDefaults.standard.bool(forKey: Preference.dualSubtitles) {
+        didSet {
+            UserDefaults.standard.set(showsBothSubtitles, forKey: Preference.dualSubtitles)
+            updateSubtitleHiding()
+        }
+    }
+    /// True while two subtitles are on the picture at once.
+    var isShowingTwoSubtitles: Bool {
+        imported?.isShown == true && showsBothSubtitles && native.subtitleMenu?.selected != nil
+            && !pictureInPicture.isActive
+    }
+    var isShowingSubtitles: Bool {
+        imported?.isShown == true || native.subtitleMenu?.selected != nil
+    }
+    /// Some titles do not let their own subtitles be turned off.
+    var canTurnOffSubtitles: Bool { native.subtitleMenu?.allowsNone != false }
     /// True while the film plays in the small bar, with the library in view.
     private(set) var isMinimized = false
     /// True while there is nothing to see yet, or not any more.
@@ -168,7 +186,28 @@ final class PlaybackController {
         return true
     }
 
-    func showImportedSubtitles(_ shown: Bool) {
+    /// True when the title's own subtitles in this language are on the picture.
+    func isShowing(subtitle option: AVMediaSelectionOption) -> Bool {
+        !native.hidesSubtitles && native.subtitleMenu?.selected == option
+    }
+
+    /// Shows the title's own subtitles, in place of those from a file unless both are wanted.
+    func choose(subtitle option: AVMediaSelectionOption) {
+        if !showsBothSubtitles { showImportedSubtitles(false) }
+        if let menu = native.subtitleMenu { native.select(option, in: menu) }
+    }
+
+    /// Shows the subtitles from a file. When both are wanted, choosing them again hides them.
+    func chooseImportedSubtitles() {
+        showImportedSubtitles(!showsBothSubtitles || imported?.isShown != true)
+    }
+
+    func turnOffSubtitles() {
+        showImportedSubtitles(false)
+        if let menu = native.subtitleMenu { native.select(nil, in: menu) }
+    }
+
+    private func showImportedSubtitles(_ shown: Bool) {
         guard imported != nil, imported?.isShown != shown else { return }
         imported?.isShown = shown
         saveSubtitles()
@@ -178,6 +217,10 @@ final class PlaybackController {
     func setSubtitleDelay(_ seconds: Double) {
         imported?.delay = seconds
         saveSubtitles()
+    }
+
+    private func updateSubtitleHiding() {
+        native.hidesSubtitles = imported?.isShown == true && !showsBothSubtitles
     }
 
     private func saveSubtitles() {

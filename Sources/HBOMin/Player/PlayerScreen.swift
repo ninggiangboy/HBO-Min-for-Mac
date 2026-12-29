@@ -33,7 +33,15 @@ struct PlayerScreen: View {
     }
     /// True while the viewer is using the controls, so they must not disappear.
     private var holdsChrome: Bool { isOverBar || isScrubbing || panel != nil }
+    /// Nil unless two subtitles share the picture.
+    private var subtitlePair: (line: Double, bottom: Double)? {
+        guard playback.isShowingTwoSubtitles else { return nil }
+        return SubtitleLift.pair(width: size.width, height: size.height, pictureRatio: native.pictureRatio,
+                                 barHeight: showsChrome ? PlayerBar.height + 8 : nil,
+                                 scale: Double(native.subtitleSize) / 100)
+    }
     private var subtitleLine: Double? {
+        if let subtitlePair { return subtitlePair.line }
         guard showsChrome else { return nil }
         return SubtitleLift.linePercent(width: size.width, height: size.height,
                                         pictureRatio: native.pictureRatio, barHeight: PlayerBar.height)
@@ -48,7 +56,7 @@ struct PlayerScreen: View {
                           isFront: !playback.isMinimized, onKey: handle)
             if let imported = playback.imported, imported.isShown, !playback.pictureInPicture.isActive {
                 SubtitleOverlay(subtitles: imported, native: native, video: video, size: size,
-                                barHeight: showsChrome ? PlayerBar.height + 8 : nil)
+                                barHeight: showsChrome ? PlayerBar.height + 8 : nil, bottom: subtitlePair?.bottom)
             }
             if playback.pictureInPicture.isActive {
                 Label("Playing in Picture in Picture", systemImage: "pip.fill").font(.title3).foregroundStyle(.secondary)
@@ -123,7 +131,7 @@ struct PlayerScreen: View {
         .alert("No subtitles could be read from this file.", isPresented: $importFailed) {} message: {
             Text("Choose an .srt or .vtt file.")
         }
-        .onChange(of: subtitleLine) { _, line in native.subtitleLift = line }
+        .onChange(of: subtitleLine, initial: true) { _, line in native.subtitleLift = line }
         .onDisappear { native.subtitleLift = nil }
         .ignoresSafeArea()
         .environment(\.colorScheme, .dark)
