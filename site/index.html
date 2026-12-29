@@ -10,71 +10,64 @@
 <meta property="og:url" content="https://hbo-min.ninggiangboy.com/">
 <meta property="og:title" content="HBO Min: HBO Max as a Mac app">
 <meta property="og:description" content="Browse HBO Max and watch in a native macOS window instead of a browser tab.">
-<meta property="og:image" content="https://hbo-min.ninggiangboy.com/images/home.jpg">
+<meta property="og:image" content="https://hbo-min.ninggiangboy.com/images/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f9f4fa">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="images/icon.png">
-<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<main>
+  <header>
+    <nav aria-label="Links">
+      <a href="https://ninggiangboy.com/">ninggiangboy</a>
+      <span aria-hidden="true">/</span>
+      <span>HBO Min</span>
+      <span aria-hidden="true">/</span>
+      <a href="https://github.com/ninggiangboy/HBO-Min-for-Mac">github</a>
+    </nav>
 
-<header class="hero">
-  <nav class="nav wrap" aria-label="Main">
-    <a class="brand" href="#"><img src="images/icon.png" width="36" height="36" alt="">HBO Min</a>
-    <ul class="nav__links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#keyboard">Keyboard</a></li>
-      <li><a href="#install">Install</a></li>
-      <li><a href="https://github.com/ninggiangboy/HBO-Min-for-Mac">GitHub</a></li>
-    </ul>
-  </nav>
-  <div class="hero__body wrap">
-    <div class="hero__copy">
+    <div class="intro">
+      <img src="images/icon.png" width="56" height="56" alt="">
       <h1>HBO Max as a real Mac app</h1>
-      <p class="lede">Browse the library and watch in a native window instead of a browser tab.</p>
-      <a class="button button--dark" href="https://github.com/ninggiangboy/HBO-Min-for-Mac/releases/latest">Download for Mac</a>
-      <p class="note">Requires macOS 27 or later, Apple silicon and your own HBO Max subscription.</p>
+      <p>Browse the library and watch in a native window instead of a browser tab. Unofficial, and you need your own HBO Max subscription.</p>
+      <a class="button" href="https://github.com/ninggiangboy/HBO-Min-for-Mac/releases/latest">Download for Mac</a>
+      <p class="meta">Free · macOS 27 or later · Apple silicon</p>
     </div>
-    <img class="window hero__window" src="images/home.jpg"
-         width="1600" height="1095" fetchpriority="high"
+  </header>
+
+  <div class="windows">
+    <img src="images/home.jpg" width="1600" height="1095" fetchpriority="high"
          alt="Home screen of HBO Min: a sidebar with sections and genres, a featured film and a shelf of picks">
-  </div>
-</header>
-
-<main id="main">
-  <section class="browse wrap">
-    <img class="window browse__back" src="images/browse.jpg"
-         width="1600" height="1095" loading="lazy"
+    <img src="images/browse.jpg" width="1600" height="1095" loading="lazy"
          alt="Series page of The Last of Us with a season menu and a row of episodes">
-    <img class="window browse__front" src="images/search.jpg"
-         width="1600" height="1095" loading="lazy"
+    <img src="images/search.jpg" width="1600" height="1095" loading="lazy"
          alt="Search results for the word dragon, shown as a grid of posters">
-    <div class="browse__copy">
-      <h2>The library sits in the sidebar</h2>
+  </div>
+
+  <div class="details">
+    <section aria-labelledby="library">
+      <h2 id="library">The library sits in the sidebar</h2>
       <p>Movies, series, HBO and genres are one click away. A series opens with its seasons and episodes on the same page, and My List is the one on your account.</p>
-    </div>
-  </section>
+    </section>
 
-  <section class="watching wrap" id="features">
-    <h2>While you watch</h2>
-    <dl class="facts">
-      <div><dt>Resume anywhere</dt><dd>Where you stopped is kept on this Mac and on your account, so your other devices know it too.</dd></div>
-      <div><dt>Keep it playing while you browse</dt><dd>Leave the film and it shrinks into a small bar. Click its picture to open it again.</dd></div>
-      <div><dt>Skip the intro</dt><dd>Buttons for intros and recaps, and a countdown to the next episode. Settings can do both for you.</dd></div>
-      <div><dt>Change episode in the player</dt><dd>Open the list, pick another episode or season, and never leave the film.</dd></div>
-      <div><dt>Show two subtitles at once</dt><dd>Put your own .srt or .vtt file above the title's own subtitles. Size and delay are adjustable.</dd></div>
-      <div><dt>Use what macOS already has</dt><dd>Picture in Picture, media keys, Control Center, and a light or dark look.</dd></div>
-    </dl>
-  </section>
+    <section aria-labelledby="watching">
+      <h2 id="watching">While you watch</h2>
+      <ul>
+        <li><h3>Resume anywhere</h3><p>Where you stopped is kept on this Mac and on your account, so your other devices know it too.</p></li>
+        <li><h3>Keep it playing while you browse</h3><p>Leave the film and it shrinks into a small bar. Click its picture to open it again.</p></li>
+        <li><h3>Skip the intro</h3><p>Buttons for intros and recaps, and a countdown to the next episode. Settings can do both for you.</p></li>
+        <li><h3>Change episode in the player</h3><p>Pick another episode or season without leaving the film.</p></li>
+        <li><h3>Show two subtitles at once</h3><p>Put your own .srt or .vtt file above the title's own subtitles. Size and delay are adjustable.</p></li>
+        <li><h3>Use what macOS already has</h3><p>Picture in Picture, media keys, Control Center, and a light or dark look.</p></li>
+      </ul>
+    </section>
 
-  <section class="keyboard" id="keyboard">
-    <div class="wrap keyboard__grid">
-      <div class="keyboard__copy">
-        <h2>The whole app works from the keyboard</h2>
-        <p>In the library, the arrows move, Return opens and Esc goes back. In the player, use these.</p>
-      </div>
+    <section aria-labelledby="keyboard">
+      <h2 id="keyboard">All of it works from the keyboard</h2>
+      <p>In the library, the arrows move, Return opens and Esc goes back. In the player, use these.</p>
       <ul class="keys">
         <li><span><kbd>Space</kbd></span><span>Play or pause</span></li>
         <li><span><kbd>←</kbd><kbd>→</kbd></span><span>Back or forward 10 seconds</span></li>
@@ -87,44 +80,34 @@
         <li><span><kbd>I</kbd></span><span>Details of the title</span></li>
         <li><span><kbd>F</kbd></span><span>Full screen</span></li>
       </ul>
-    </div>
-  </section>
+    </section>
 
-  <section class="privacy wrap">
-    <h2>Your sign-in stays in the HBO Max page</h2>
-    <p>You sign in on HBO Max itself. Requests that need your account run inside that page, so your session token never leaves it. Logs stay on your Mac.</p>
-  </section>
+    <section aria-labelledby="privacy">
+      <h2 id="privacy">Your sign-in stays in the HBO Max page</h2>
+      <p>You sign in on HBO Max itself. Requests that need your account run inside that page, so your session token never leaves it. Logs stay on your Mac.</p>
+    </section>
 
-  <section class="install" id="install">
-    <div class="wrap">
-      <div class="install__head">
-        <h2>Install in four steps</h2>
-        <a class="button button--light" href="https://github.com/ninggiangboy/HBO-Min-for-Mac/releases/latest">Download for Mac</a>
-      </div>
-      <ol class="steps">
-        <li><h3>Download</h3><p>Get the .dmg from the latest release and open it.</p></li>
+    <section aria-labelledby="install">
+      <h2 id="install">Install</h2>
+      <ol>
+        <li><h3>Download</h3><p>Get the .dmg from the <a href="https://github.com/ninggiangboy/HBO-Min-for-Mac/releases/latest">latest release</a> and open it.</p></li>
         <li><h3>Drag</h3><p>Put HBO Min in the Applications folder, then open it from there.</p></li>
         <li><h3>Allow</h3><p>Apple has not notarized the app, so macOS blocks it once. In System Settings, open Privacy &amp; Security and choose Open Anyway.</p></li>
         <li><h3>Sign in</h3><p>Choose Sign In and use your HBO Max account on the page that opens.</p></li>
       </ol>
-      <div class="terminal">
-        <p>Prefer the terminal? This replaces step 3.</p>
-        <div class="terminal__line">
-          <code id="command">xattr -dr com.apple.quarantine "/Applications/HBO Min.app"</code>
-          <button type="button" class="button button--quiet" id="copy">Copy</button>
-        </div>
+      <p>Prefer the terminal? This replaces step 3.</p>
+      <div class="command">
+        <code id="command">xattr -dr com.apple.quarantine "/Applications/HBO Min.app"</code>
+        <button type="button" id="copy">Copy</button>
       </div>
-    </div>
-  </section>
-</main>
+    </section>
 
-<footer class="footer wrap">
-  <p>HBO Min is a personal project, not affiliated with or endorsed by HBO or Warner Bros. Discovery. HBO Max names, logos and artwork belong to their owners.</p>
-  <ul>
-    <li><a href="https://github.com/ninggiangboy/HBO-Min-for-Mac#readme">Read the guide</a></li>
-    <li><a href="https://github.com/ninggiangboy/HBO-Min-for-Mac/issues">Report a problem</a></li>
-  </ul>
-</footer>
+    <footer>
+      <p>A personal project, not affiliated with or endorsed by HBO or Warner Bros. Discovery. HBO Max names, logos and artwork belong to their owners.</p>
+      <p><a href="https://github.com/ninggiangboy/HBO-Min-for-Mac#readme">Read the guide</a> <a href="https://github.com/ninggiangboy/HBO-Min-for-Mac/issues">Report a problem</a></p>
+    </footer>
+  </div>
+</main>
 
 <script src="page.js"></script>
 </body>
