@@ -72,6 +72,10 @@ The app remembers the file and the delay for each film or episode; importing ano
 |---|---|
 | Space | Play or pause |
 | ← / → | Back or forward 10 seconds |
+| ↑ / ↓ | Volume |
+| M | Mute |
+| C | Turn subtitles off, or back on |
+| N | Next episode |
 | Return | Skip the intro or recap, or play the next episode, when offered |
 | E | Show or hide the episodes: ↑ / ↓ choose one, ← / → change season, Return plays it |
 | I | Details of the film or series |

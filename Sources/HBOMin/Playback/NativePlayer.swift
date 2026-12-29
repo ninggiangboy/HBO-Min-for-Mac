@@ -71,6 +71,10 @@ final class NativePlayer {
     var isAtEnd: Bool { duration > 0 && time >= duration - 1 }
     var prompt: PlayerPrompt? { offer?.prompt(at: time) }
     var subtitleMenu: TrackMenu? { trackMenus.first { $0.id == "subtitles" } }
+    /// The subtitles this viewer would most likely want when there are none on.
+    var preferredSubtitle: AVMediaSelectionOption? {
+        subtitleMenu.flatMap { TrackMemory.preferred(.legible, among: $0.options) }
+    }
 
     /// `position` is in the programme, without what comes ahead of it in the stream.
     func play(_ offer: PlaybackOffer, resumeAt position: Double?, paused: Bool = false) {
@@ -192,6 +196,12 @@ final class NativePlayer {
         time = seconds
         player?.seek(to: CMTime(seconds: seconds, preferredTimescale: 1000),
                      toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+
+    /// Turning it up or down also ends the muting.
+    func changeVolume(by step: Double) {
+        volume = min(max(((isMuted ? 0 : volume) + step) * 100, 0), 100).rounded() / 100
+        isMuted = false
     }
 
     func select(_ option: AVMediaSelectionOption?, in menu: TrackMenu) {

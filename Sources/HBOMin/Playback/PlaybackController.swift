@@ -37,6 +37,8 @@ final class PlaybackController {
     }
     /// Some titles do not let their own subtitles be turned off.
     var canTurnOffSubtitles: Bool { native.subtitleMenu?.allowsNone != false }
+    /// What was on when the viewer last turned subtitles off with a key, to put the same back.
+    private var turnedOff: (imported: Bool, track: AVMediaSelectionOption?)?
     /// True while the film plays in the small bar, with the library in view.
     private(set) var isMinimized = false
     /// True while there is nothing to see yet, or not any more.
@@ -219,6 +221,27 @@ final class PlaybackController {
         saveSubtitles()
     }
 
+    /// Turns off every subtitle, or puts back the ones there were. False when there are none.
+    func toggleSubtitles() -> Bool {
+        let menu = native.subtitleMenu
+        let showsImported = imported?.isShown == true
+        if isShowingSubtitles {
+            // Some titles do not let their own subtitles be turned off.
+            guard showsImported || menu?.allowsNone == true else { return false }
+            turnedOff = (showsImported, menu?.selected)
+            if let menu, menu.allowsNone { native.select(nil, in: menu) }
+            showImportedSubtitles(false)
+            return true
+        }
+        let before = turnedOff ?? (imported != nil, nil)
+        turnedOff = nil
+        let track = before.track ?? (before.imported && !showsBothSubtitles ? nil : native.preferredSubtitle)
+        guard track != nil || (before.imported && imported != nil) else { return false }
+        if let track, let menu { native.select(track, in: menu) }
+        showImportedSubtitles(before.imported)
+        return true
+    }
+
     private func updateSubtitleHiding() {
         native.hidesSubtitles = imported?.isShown == true && !showsBothSubtitles
     }
@@ -251,6 +274,7 @@ final class PlaybackController {
         (isRecovering, isSwitching) = (false, false)
         if opensFull { isMinimized = false }
         opensFull = false
+        turnedOff = nil
         native.play(offer, resumeAt: position, paused: paused)
         systemControls.start(self)
         progress = ProgressSync(native: native, item: item, offer: offer, session: session, client: reports,

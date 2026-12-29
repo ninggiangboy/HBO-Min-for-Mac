@@ -246,8 +246,14 @@ struct PlayerScreen: View {
             } else {
                 return false
             }
-        case .up, .down:
-            return false
+        case .up: native.changeVolume(by: 0.05)
+        case .down: native.changeVolume(by: -0.05)
+        case .mute: native.isMuted.toggle()
+        case .subtitles:
+            guard playback.toggleSubtitles() else { return false }
+        case .next:
+            guard playback.upNext != nil else { return false }
+            playback.playNext()
         case .episodes:
             guard playback.isSeries else { return false }
             withAnimation { panel = panel == .episodes ? nil : .episodes }

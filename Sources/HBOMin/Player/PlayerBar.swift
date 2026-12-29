@@ -53,7 +53,7 @@ struct PlayerBar: View {
             if playback.upNext != nil {
                 button("Next Episode", "forward.end.fill") { playback.playNext() }
             }
-            button("Audio and Subtitles", "captions.bubble") { toggle(.tracks) }
+            button("Audio and Subtitles", playback.isShowingSubtitles ? "captions.bubble.fill" : "captions.bubble") { toggle(.tracks) }
                 .popover(isPresented: shows(.tracks), arrowEdge: .top) {
                     TrackPanel(playback: playback, importSubtitles: importSubtitles).preferredColorScheme(.dark)
                 }

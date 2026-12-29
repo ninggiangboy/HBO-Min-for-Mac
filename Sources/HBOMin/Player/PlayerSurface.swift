@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What the viewer can ask for with a key.
 enum PlayerKey {
-    case playPause, back, forward, up, down, accept, episodes, details
+    case playPause, back, forward, up, down, accept, episodes, details, mute, subtitles, next
     /// Puts away an open list. Asked before `close`, and before leaving full screen.
     case dismiss
     case close
@@ -97,10 +97,15 @@ final class KeyedPlayerView: NSView {
         case 126: .up
         case 14: .episodes
         case 34: .details
+        case 46: .mute
+        case 8: .subtitles
+        case 45: .next
         case 36, 76: .accept
         case 53: .close
         default: nil
         }
+        // Holding one of these down must not keep switching.
+        if event.isARepeat, key == .mute || key == .subtitles || key == .next { return true }
         return key.map { onKey?($0) == true } ?? false
     }
 }
