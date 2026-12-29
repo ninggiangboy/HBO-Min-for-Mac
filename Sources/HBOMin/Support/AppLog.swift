@@ -8,9 +8,4 @@ enum AppLog {
     static func playback(_ line: String) {
         AppFiles.append("\(Date.now.ISO8601Format()) \(line)", to: "playback.log")
     }
-
-    /// One redacted API sample, as a line of JSON.
-    static func capture(_ line: String) {
-        AppFiles.append(line, to: "api-capture.jsonl")
-    }
 }

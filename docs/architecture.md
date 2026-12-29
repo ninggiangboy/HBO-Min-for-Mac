@@ -12,7 +12,7 @@ The macOS app is two targets in one Swift package:
 | `HBOMinCore/API` | Everything that talks to the service. `ServiceTransport` is the boundary; `PageScripts+Bridge` is the part that runs inside the page |
 | `HBOMinCore/API/Catalog` | `CatalogClient` (reads the catalog, edits My List), addresses (`CatalogPath`), turning JSON into models |
 | `HBOMinCore/API/Playback` | `PlaybackClient` requests a stream, `LicenceClient` fetches the FairPlay key, `ProgressClient` sends watch progress, `WatchHistory` keeps it on this Mac |
-| `HBOMinCore/Site` | Controls the website: scripts for the web player, and recording API samples with sensitive data removed |
+| `HBOMinCore/Site` | Controls the website: scripts for the web player |
 | `HBOMinCore/Subtitles` | Subtitles from a file: reading .srt and .vtt (`SubtitleFile`), what to show when, and keeping them per title (`SubtitleStore`) |
 | `HBOMinCore/Interface` | Layout rules that do not depend on the UI: featured titles, prompts during playback, keyboard movement, subtitle position, which audio or subtitle track to choose (`TrackChoice`) |
 | `HBOMin/App` | Entry point, menus, and `AppModel`, which connects the parts |
@@ -86,7 +86,7 @@ With `Preference.dualSubtitles` on, that track stays on instead. `SubtitleLift.p
 
 `swift test` needs no network: clients use a fake transport, and page scripts run in a real web view with a fake `fetch`.
 `scripts/build-app.sh --run` packages and opens the app; `--install` packages it and copies it to `/Applications` (quit the app first); `--dmg <folder>` packages it as a disk image (see below). During playback, screenshots come out black because of DRM, so this part has to be checked by eye;
-the playback state is in `playback.log` (Go menu → Open Log Folder).
+the playback state is in `playback.log` (`~/Library/Application Support/HBO Min`).
 
 ## Releasing
 

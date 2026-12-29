@@ -34,15 +34,6 @@ public enum PageScripts {
     })()
     """
 
-    /// Returns "width height droppedFrames totalFrames", or "" when nothing is loaded.
-    public static let playbackStats = """
-    (() => { \(findVideo)
-      if (!v || !v.videoWidth) return '';
-      const q = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : {};
-      return [v.videoWidth, v.videoHeight, q.droppedVideoFrames || 0, q.totalVideoFrames || 0].join(' ');
-    })()
-    """
-
     /// The catalog page stays loaded behind the library; its trailers must not play there.
     public static let pauseOutsideWatch = """
     document.addEventListener('play', e => {

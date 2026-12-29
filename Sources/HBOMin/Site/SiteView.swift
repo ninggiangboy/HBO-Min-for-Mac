@@ -19,25 +19,18 @@ struct SiteView: View {
                 .buttonStyle(.glass)
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
-            if let status = site.errorMessage ?? site.stats?.summary {
-                note(status)
-            }
-            if site.recorder.isRecording {
-                note(String(localized: "Recording API: \(site.recorder.count) samples")).foregroundStyle(.orange)
+            if let error = site.errorMessage {
+                Text(error)
+                    .font(.callout)
+                    .lineLimit(1)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .glassEffect()
             }
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.background)
-    }
-
-    private func note(_ text: String) -> some View {
-        Text(text)
-            .font(.callout.monospacedDigit())
-            .lineLimit(1)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .glassEffect()
     }
 }
 

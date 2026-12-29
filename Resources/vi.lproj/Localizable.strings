@@ -25,8 +25,6 @@
 "Go" = "Đi tới";
 "Back" = "Quay lại";
 "Reload" = "Tải lại";
-"Record API Structure (Reloads Page)" = "Ghi cấu trúc API (tải lại trang)";
-"Open Log Folder" = "Mở thư mục log";
 
 /* Sidebar */
 "Search" = "Tìm kiếm";
@@ -109,7 +107,3 @@
 "Timeline" = "Thanh tua";
 "Time Watched" = "Thời gian đã xem";
 "Time Remaining" = "Thời gian còn lại";
-
-/* Website */
-"%@×%@, %@ of %@ frames dropped" = "%1$@×%2$@, rớt %3$@/%4$@ khung hình";
-"Recording API: %lld samples" = "Đang ghi API: %lld mẫu";

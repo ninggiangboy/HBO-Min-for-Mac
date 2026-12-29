@@ -54,10 +54,6 @@ struct NavigationMenu: View {
             .keyboardShortcut("[", modifiers: .command)
         Button("Reload") { model.reload() }
             .keyboardShortcut("r", modifiers: .command)
-        Divider()
-        Toggle("Record API Structure (Reloads Page)",
-               isOn: Binding(get: { model.site.recorder.isRecording }, set: { model.site.setRecording($0) }))
-        Button("Open Log Folder") { NSWorkspace.shared.open(AppFiles.folder) }
     }
 }
 

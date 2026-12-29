@@ -6,13 +6,10 @@ import WebKit
 @MainActor @Observable
 final class SiteSession: NSObject {
     let webView: WKWebView
-    let recorder = CaptureRecorder()
     /// False while the native library covers the site.
     private(set) var isShowing = false
-    private(set) var stats: PlaybackStats?
     private(set) var errorMessage: String?
 
-    private var lastResolution = ""
     private var pressTask: Task<Void, Never>?
 
     override init() {
@@ -26,15 +23,8 @@ final class SiteSession: NSObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
-        webView.configuration.userContentController.add(recorder, name: PageScripts.handlerName)
         installScripts()
         load("/")
-        Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(2))
-                await self?.refreshStats()
-            }
-        }
     }
 
     // MARK: Showing the site
@@ -71,7 +61,6 @@ final class SiteSession: NSObject {
         pressTask?.cancel()
         run(PageScripts.pauseAll)
         isShowing = false
-        stats = nil
         load("/")
     }
 
@@ -96,30 +85,11 @@ final class SiteSession: NSObject {
         webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
-    private func refreshStats() async {
-        guard isShowing else { return }
-        let text = try? await webView.evaluateJavaScript(PageScripts.playbackStats) as? String
-        stats = text.flatMap(PlaybackStats.init)
-        guard let stats, "\(stats.width)×\(stats.height)" != lastResolution else { return }
-        lastResolution = "\(stats.width)×\(stats.height)"
-        AppLog.playback("video \(stats.summary)")
-    }
-
     // MARK: Scripts in the page
-
-    /// Recording reloads the page so the hook is in place before the site's own scripts.
-    func setRecording(_ on: Bool) {
-        recorder.setRecording(on)
-        installScripts()
-        webView.reload()
-    }
 
     private func installScripts() {
         let controller = webView.configuration.userContentController
-        controller.removeAllUserScripts()
-        var scripts = [PageScripts.apiBridge, PageScripts.pauseOutsideWatch]
-        if recorder.isRecording { scripts.append(PageScripts.captureHook) }
-        for source in scripts {
+        for source in [PageScripts.apiBridge, PageScripts.pauseOutsideWatch] {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart,
                                                   forMainFrameOnly: false))
         }
